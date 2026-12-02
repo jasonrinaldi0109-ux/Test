@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operations Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a practical factory-office tool, plain words, calm
+   IDEA: the laminated skills board on the production office wall
+   PICTURE: the live training matrix itself; skill gaps glow tomato
+   COLOUR and TYPE: semolina band, ink, tomato accent; Archivo + Inter
+   LAYOUT: band header with tabs, the working tool directly under it */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16140f);--ink:light-dark(#1d1b16,#f2eee3);--mut:light-dark(#6b665a,#a8a293);--line:light-dark(#e6e1d4,#332e24);--card:light-dark(#faf8f2,#1f1c15);--sem:#f2c14e;--semd:light-dark(#fbe7b0,#5a4716);--tom:#d7372b;--tomd:light-dark(#fbe1de,#4f1b16);--ok:light-dark(#1d1b16,#f2eee3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px;margin-bottom:12px}h3{font-size:17px}
+.top{background:var(--sem);color:#1d1b16;padding:22px max(5vw,16px) 0}
+.top p{margin:4px 0 16px;max-width:70ch;color:#3d3420}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#1d1b16;text-decoration:none;padding:11px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+main{padding:24px max(5vw,16px) 56px;max-width:1340px}
+.note{background:var(--tomd);padding:10px 14px;border-radius:8px;margin-bottom:16px}.note:empty{display:none}
+.mut{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:500 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.chip span{color:var(--mut)}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.on span{color:inherit;opacity:.7}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{font-size:13px;font-weight:600;color:var(--mut)}
+.mx th.sk{width:86px;min-width:86px;font-size:12px;line-height:1.25;vertical-align:bottom}
+.mx td:first-child,.mx th:first-child{position:sticky;left:0;background:var(--bg);z-index:1;min-width:150px}
+.mx td{text-align:center}.mx td:first-child{text-align:left}
+.cell{width:44px;height:36px;border-radius:8px;border:1px dashed var(--line);background:none;cursor:pointer;color:var(--ink);font-size:18px}
+.cell.s1{background:var(--semd);border:1px solid var(--sem)}
+.cell.s2{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.cov td{font-weight:600;font-size:14px;border-bottom:0}.cov .gap{color:var(--tom)}
+.name{background:none;border:0;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;padding:6px 0;text-align:left;min-height:36px}
+.name small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:10px 0 0}
+.key i{display:inline-block;width:18px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px dashed var(--line)}
+.key .k1{background:var(--semd);border:1px solid var(--sem)}.key .k2{background:var(--ink);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.gaps li{margin:3px 0}.gaps b{color:var(--tom)}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+input,select,textarea{font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+label.cb{display:flex;align-items:center;gap:8px;min-height:44px}label.cb input{width:22px;min-height:22px}
+.btn{font:600 15px Inter,sans-serif;border-radius:8px;padding:10px 16px;min-height:44px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:none;color:var(--ink)}.btn.red{background:var(--tom);border-color:var(--tom);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.big{font:700 clamp(40px,7vw,68px)/1 Archivo,sans-serif}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 12px}.bar i{display:block;height:100%;background:var(--sem)}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer;min-height:40px;font-size:15px;color:var(--ink)}
+.chk input{width:22px;min-height:22px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.over{background:var(--tom);color:#fff}.pill.soon{background:var(--semd)}.pill.okp{background:var(--line)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:18px;min-width:36px;min-height:36px}
+.roi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.roi form{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.res{position:sticky;top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}.figs b{display:block;font:700 22px Archivo,sans-serif;white-space:nowrap}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+section[hidden]{display:none}
+@media(max-width:820px){.roi{grid-template-columns:1fr}.res{position:static}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="top">
+<h1>Operations Hub</h1>
+<p>Training cover, new starters, machine upkeep and upgrade maths in one place. Rosters and timesheets stay in Tanda; pay stays in Xero.</p>
+<nav><a href="#training" data-t="training">Training</a><a href="#onboarding" data-t="onboarding">Onboarding</a><a href="#maintenance" data-t="maintenance">Maintenance</a><a href="#roi" data-t="roi">Machine ROI</a></nav>
+</header>
+<main>
+<div class="note" id="note"></div>
+<section id="training"><p class="mut">Loading…</p></section>
+<section id="onboarding" hidden></section>
+<section id="maintenance" hidden></section>
+<section id="roi" hidden></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const daysAgo=n=>addDays(today(),-n);
+const aud=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-AU');
+const fmtD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'}):'—';
+const DEPTS=["Pasta","Packing / Pizza","Kitchen","R&D production","R&D buy-in & warehouse","Dispatch","Admin","Wash room","Management"];
+const COMMON=[["fs","Food safety & hygiene"],["al","Allergens"],["mh","Manual handling"],["ch","Chemical safety"]];
+const SKILLS={
+"Pasta":[["pa_mix","Dough mixing"],["pa_run","Pasta machine"],["pa_rav","Ravioli machine"],["pa_die","Die change"],["pa_cln","Clean-down & changeover"]],
+"Packing / Pizza":[["pk_piz","Pizza line"],["pk_pack","Packing machine"],["pk_lab","Labels & date codes"],["pk_wt","Weight checks"],["pk_md","Metal detector check"]],
+"Kitchen":[["ki_cook","Sauce & filling cook"],["ki_ccp","Cook temps (CCP)"],["ki_cool","Cooling & blast chill"]],
+"R&D production":[["rd_batch","Trial batches"],["rd_spec","Recipe & spec records"],["rd_scale","Scale-up to line"]],
+"R&D buy-in & warehouse":[["wh_recv","Receiving goods"],["wh_fifo","Stock rotation"],["wh_ord","Ordering"]],
+"Dispatch":[["di_pick","Order picking"],["di_fork","Forklift licence"],["di_load","Loading & temps"],["di_paper","Delivery paperwork"]],
+"Admin":[["ad_ord","Customer orders"],["ad_tanda","Tanda & Xero"]],
+"Wash room":[["wa_proc","Wash procedure"],["wa_san","Sanitiser checks"]],
+"Management":[["mg_fss","Food safety supervisor"],["mg_fa","First aid"],["mg_haccp","HACCP & audits"]]};
+const ONB=[["Before day 1",[["contract","Contract, TFN & super forms"],["tanda","Set up in Tanda"],["xero","Set up in Xero payroll"],["ppe","Uniform & PPE issued"]]],
+["Day 1",[["tour","Site tour & emergency exits"],["hyg","Hygiene, handwashing, hairnets"],["allerg","Allergen rules"],["chem","Chemical safety"],["buddy","Buddy assigned"]]],
+["Week 1",[["sops","Department SOPs walked through"],["first","First station signed off"],["mhand","Manual handling"]]],
+["Month 1",[["core","Core skills at least in training"],["review","Check-in with manager"],["prob","Probation review booked"]]]];
+const ONBN=ONB.reduce((n,g)=>n+g[1].length,0);
+const LTYPES=["Breakdown","Service","Repair / part"];
+let db=null,staff=[],machines=[],logs=[],rois=[],dept="Pasta",editing=undefined,confirmDel=null;
+const st=(p,k)=>(p.skills&&p.skills[k]&&p.skills[k].s)||0;
+const skillsFor=d=>[...COMMON,...(SKILLS[d]||[])];
+const ALLSK=DEPTS.flatMap(d=>(SKILLS[d]||[]).map(([k,l])=>[k,l,d]));
+const cover=k=>staff.filter(p=>st(p,k)===2).length;
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name));
+const note=t=>{$('#note').textContent=t};
+const q={};
+const write=(key,fn)=>{if(!db){note("Saving isn't available in this view. Open the hub on claude.ai while signed in.");return}
+ q[key]=(q[key]||Promise.resolve()).then(fn).catch(e=>note(e&&e.code==='invalid_argument'?"You have view-only access, so changes aren't saved.":"Couldn't save: "+(e&&e.code||e)))};
+const col=n=>db.collection(n);
+
+function tab(){const t=['training','onboarding','maintenance','roi'].includes(location.hash.slice(1))?location.hash.slice(1):'training';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+ document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t);return t}
+function render(){const t=tab();({training:rTraining,onboarding:rOnb,maintenance:rMaint,roi:rRoi})[t]()}
+
+function rTraining(){
+ const chips=["All",...DEPTS].map(d=>`<button class="chip${d===dept?' on':''}" data-dept="${esc(d)}">${esc(d)} <span>${d==='All'?staff.length:staff.filter(p=>p.dept===d).length}</span></button>`).join('');
+ const people=(dept==='All'?staff:staff.filter(p=>p.dept===dept)).slice().sort(byName);
+ const cols=dept==='All'?COMMON:skillsFor(dept);
+ const lab=['Not trained','In training','Signed off'],gl=['','T','✓'];
+ const head=`<tr><th>Person</th>${cols.map(([,l])=>`<th class="sk">${esc(l)}</th>`).join('')}${dept==='All'?'<th class="sk">Own dept skills</th>':''}</tr>`;
+ const rows=people.map(p=>`<tr><td><button class="name" data-edit="${esc(p.id)}">${esc(p.name)}${dept==='All'?`<small>${esc(p.dept)}</small>`:''}</button></td>${cols.map(([k,l])=>{const s=st(p,k);return `<td><button class="cell s${s}" data-p="${esc(p.id)}" data-k="${k}" aria-label="${esc(p.name)}, ${esc(l)}: ${lab[s]}" title="${lab[s]}${s&&p.skills[k].d?' · '+fmtD(p.skills[k].d):''}">${gl[s]}</button></td>`}).join('')}${dept==='All'?`<td>${(SKILLS[p.dept]||[]).filter(([k])=>st(p,k)===2).length}/${(SKILLS[p.dept]||[]).length}</td>`:''}</tr>`).join('');
+ const cov=`<tr class="cov"><td>Signed off, whole site</td>${cols.map(([k])=>{const c=cover(k);return `<td class="${c<2?'gap':''}">${c}</td>`}).join('')}${dept==='All'?'<td></td>':''}</tr>`;
+ const gaps=ALLSK.filter(([k])=>cover(k)<2);
+ const ed=editing===undefined?null:(editing?staff.find(p=>p.id===editing):{});
+ $('#training').innerHTML=`<div class="chips" role="group" aria-label="Department">${chips}</div>
+ ${people.length?`<div class="scroll"><table class="mx">${head}${rows}${cov}</table></div>`:`<p class="mut">No one in ${esc(dept)} yet. Add them below.</p>`}
+ <div class="key"><span><i></i>Not trained</span><span><i class="k1"></i>In training</span><span><i class="k2"></i>Signed off</span><span>Tap a square to move it on. The date is saved when it changes.</span></div>
+ <div class="grid">
+ <div class="card"><h2>${gaps.length} skills with no backup</h2><p class="mut">Fewer than two people signed off across the site. If that person is away, the job stops.</p>
+ <ul class="gaps">${gaps.slice(0,14).map(([k,l,d])=>`<li><b>${cover(k)}</b> · ${esc(l)} <span class="mut">(${esc(d)})</span></li>`).join('')}</ul>${gaps.length>14?`<p class="mut">…and ${gaps.length-14} more</p>`:''}</div>
+ <div class="card"><h2>${ed&&ed.id?'Edit '+esc(ed.name):'Add a person'}</h2>
+ <form class="f" id="pf"><label>Name<input name="name" required value="${esc(ed&&ed.name||'')}"></label>
+ <label>Department<select name="dept">${DEPTS.map(d=>`<option${(ed&&ed.dept||dept)===d?' selected':''}>${esc(d)}</option>`).join('')}</select></label>
+ <label>Start date<input type="date" name="start" value="${esc(ed&&ed.start||'')}"></label>
+ <label class="cb"><input type="checkbox" name="ns"${ed&&ed.newStarter?' checked':''}>New starter</label>
+ <div class="row"><button class="btn">${ed&&ed.id?'Save':'Add person'}</button>${ed&&ed.id?`<button type="button" class="btn alt" data-cancel>Cancel</button><button type="button" class="btn ${confirmDel===ed.id?'red':'alt'}" data-delp="${esc(ed.id)}">${confirmDel===ed.id?'Confirm remove':'Remove'}</button>`:''}</div></form>
+ <p class="mut">Tap a name in the table to edit it.</p></div></div>`;
+}
+
+function rOnb(){
+ const ppl=staff.filter(p=>p.newStarter).sort((a,b)=>String(b.start||'').localeCompare(String(a.start||'')));
+ $('#onboarding').innerHTML=`<h2>New starters</h2><p class="mut">Tick items as they're done. Mark someone finished when the month-1 review is complete. To add a starter, add them in Training with "New starter" ticked.</p>
+ ${ppl.length?`<div class="grid">${ppl.map(p=>{const o=p.onboarding||{},n=ONB.reduce((c,g)=>c+g[1].filter(([k])=>o[k]).length,0);
+ return `<div class="card"><h3>${esc(p.name)}</h3><p class="mut">${esc(p.dept)} · started ${fmtD(p.start)}</p><div class="bar"><i style="width:${Math.round(n/ONBN*100)}%"></i></div><p class="mut">${n} of ${ONBN} done</p>
+ ${ONB.map(([g,items])=>`<h3 style="margin-top:12px;font-size:15px">${g}</h3>${items.map(([k,l])=>`<label class="chk"><input type="checkbox" data-onb="${esc(p.id)}" data-k="${k}"${o[k]?' checked':''}>${esc(l)}</label>`).join('')}`).join('')}
+ <div class="row"><button class="btn alt" data-done="${esc(p.id)}">Onboarding finished</button></div></div>`}).join('')}</div>`:'<div class="card"><p>No new starters right now.</p></div>'}`;
+}
+
+function mStats(m){const ls=logs.filter(l=>l.m===m.id);
+ const last=ls.filter(l=>l.type==='Service').map(l=>l.date).concat(m.last?[m.last]:[]).sort().pop()||'';
+ const due=last&&m.every?addDays(last,+m.every):'';
+ const dt=ls.filter(l=>l.date>=daysAgo(90)).reduce((s,l)=>s+(+l.mins||0),0);
+ const cost=ls.filter(l=>l.date>=daysAgo(365)).reduce((s,l)=>s+(+l.cost||0),0);
+ const bd=ls.filter(l=>l.type==='Breakdown'&&l.date>=daysAgo(90)).length;
+ return {last,due,dt,cost,bd}}
+function rMaint(){
+ const ms=machines.map(m=>({m,...mStats(m)})).sort((a,b)=>b.dt-a.dt);
+ const tot=ms.reduce((s,x)=>s+x.dt,0),worst=ms[0];
+ const over=ms.filter(x=>x.due&&x.due<today()).length;
+ const recent=logs.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,15);
+ const mn=id=>(machines.find(m=>m.id===id)||{}).name||'(removed machine)';
+ $('#maintenance').innerHTML=`<div class="grid" style="margin-top:0"><div class="card"><p class="mut">Downtime, last 90 days</p><div class="big">${(tot/60).toFixed(1)} h</div><p class="mut">${worst&&worst.dt?`Most: ${esc(worst.m.name)} (${(worst.dt/60).toFixed(1)} h, ${worst.bd} breakdown${worst.bd===1?'':'s'})`:'No downtime logged yet.'}</p></div>
+ <div class="card"><p class="mut">Services overdue</p><div class="big" style="color:${over?'var(--tom)':'inherit'}">${over}</div><p class="mut">of ${machines.length} machines</p></div></div>
+ <h2 style="margin-top:28px">Machines</h2>
+ <table class="stack"><thead><tr><th>Machine</th><th>Area</th><th>Last service</th><th>Next due</th><th>Downtime 90 days</th><th>Cost 12 months</th><th></th></tr></thead><tbody>
+ ${ms.map(x=>{const s=!x.due?'<span class="pill okp">Set interval</span>':x.due<today()?'<span class="pill over">Overdue</span>':x.due<=addDays(today(),14)?'<span class="pill soon">Due soon</span>':'<span class="pill okp">OK</span>';
+ return `<tr><td><b>${esc(x.m.name)}</b></td><td>${esc(x.m.area||'')}</td><td>${fmtD(x.last)}</td><td>${fmtD(x.due)} ${s}</td><td class="n">${x.dt} min</td><td class="n">${aud(x.cost)}</td><td><button class="x" data-delm="${esc(x.m.id)}" aria-label="Remove ${esc(x.m.name)}">${confirmDel===x.m.id?'Remove?':'×'}</button></td></tr>`}).join('')}</tbody></table>
+ <div class="grid">
+ <div class="card"><h2>Log a job</h2><form class="f" id="lf"><label>Machine<select name="m" required>${machines.slice().sort(byName).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select></label>
+ <label>Type<select name="type">${LTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+ <label>Date<input type="date" name="date" value="${today()}" required></label><label>Downtime (min)<input type="number" name="mins" min="0" inputmode="numeric" value="0"></label>
+ <label>Cost ($)<input type="number" name="cost" min="0" step="0.01" inputmode="decimal" value="0"></label><label>What happened<input name="note"></label>
+ <div class="row"><button class="btn">Save job</button></div></form></div>
+ <div class="card"><h2>Add a machine</h2><form class="f" id="mf"><label>Name<input name="name" required></label><label>Area<select name="area">${DEPTS.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
+ <label>Service every (days)<input type="number" name="every" min="0" value="90"></label><label>Last service<input type="date" name="last"></label>
+ <div class="row"><button class="btn">Add machine</button></div></form></div></div>
+ <h2 style="margin-top:28px">Recent jobs</h2>${recent.length?`<table class="stack"><thead><tr><th>Date</th><th>Machine</th><th>Type</th><th>Downtime</th><th>Cost</th><th>Note</th><th></th></tr></thead><tbody>${recent.map(l=>`<tr><td>${fmtD(l.date)}</td><td>${esc(mn(l.m))}</td><td>${esc(l.type)}</td><td class="n">${+l.mins||0} min</td><td class="n">${aud(+l.cost||0)}</td><td>${esc(l.note||'')}</td><td><button class="x" data-dell="${esc(l.id)}" aria-label="Delete job">×</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">No jobs logged yet.</p>'}`;
+}
+
+const RF=[["name","Upgrade","text","Ravioli die (sample)"],["price","Price ($)","number",18000],["freight","Crating & freight ($)","number",2500],["install","Install & training ($)","number",1000],
+["units","Extra output (units/hr)","number",40],["hours","Run hours / week","number",20],["margin","Margin per unit ($)","number",0.6],["labour","Labour saved (hrs/wk)","number",6],
+["wage","Wage incl. on-costs ($/hr)","number",38],["waste","Waste saved ($/wk)","number",50],["running","Extra running cost ($/wk)","number",20],["weeks","Working weeks / year","number",48],["rent","Rent instead ($/wk, optional)","number",0]];
+let roiV=Object.fromEntries(RF.map(f=>[f[0],f[3]]));
+try{const s=JSON.parse(localStorage.getItem('ophub-roi')||'null');if(s)roiV={...roiV,...s}}catch{}
+function calc(v){const n=k=>+v[k]||0;const cost=n('price')+n('freight')+n('install');
+ const wk=n('units')*n('hours')*n('margin')+n('labour')*n('wage')+n('waste')-n('running');
+ const yr=wk*n('weeks'),pay=yr>0?cost/(yr/12):Infinity;return {cost,wk,yr,pay,net3:yr*3-cost,rent3:n('rent')*n('weeks')*3}}
+function rRoi(){
+ if(!$('#rf')){$('#roi').innerHTML=`<div class="roi"><div><h2>Upgrade or new machine</h2><p class="mut">Sample numbers are filled in; replace them with the real quote.</p>
+ <form class="f" id="rf">${RF.map(([k,l,t])=>`<label${k==='name'?' style="grid-column:1/-1"':''}>${l}<input name="${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(roiV[k])}"></label>`).join('')}
+ <div class="row" style="grid-column:1/-1"><button class="btn">Save scenario</button></div></form>
+ <h2 style="margin-top:24px">Saved scenarios</h2><div id="saved"></div></div><div class="res card" id="rres"></div></div>`}
+ rRes();rSaved();
+}
+function rRes(){const r=calc(roiV);const ok=isFinite(r.pay);
+ $('#rres').innerHTML=`<p class="mut">${esc(roiV.name||'Upgrade')} pays for itself in</p><div class="big">${ok?(r.pay<1?'under 1':r.pay.toFixed(1))+' months':'never'}</div>
+ <p class="mut">${ok?'at the numbers on the left.':'Benefits don\'t cover running costs at these numbers.'}</p>
+ <div class="figs"><div>All-in cost<b>${aud(r.cost)}</b></div><div>Net benefit / week<b>${aud(r.wk)}</b></div><div>Net benefit / year<b>${aud(r.yr)}</b></div><div>3-year gain<b>${aud(r.net3)}</b></div>${r.rent3?`<div>3 years of rent<b>${aud(r.rent3)}</b></div>`:''}</div>
+ ${r.rent3?`<p>${r.rent3>r.cost?`Buying is cheaper than renting over 3 years by <b>${aud(r.rent3-r.cost)}</b>.`:`Renting costs <b>${aud(r.cost-r.rent3)}</b> less than buying over 3 years.`}</p>`:''}
+ <p class="mut">Cash position over 36 months</p><div class="fig"><svg id="rc" role="img" aria-label="Cumulative cash over 36 months"></svg></div>`;
+ const s=$('#rc');const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pts=[...Array(37)].map((_,i)=>-r.cost+r.yr/12*i);
+ const mn=Math.min(0,...pts),mx=Math.max(0,...pts),pad=28,y=v=>pad/2+(mx-v)/((mx-mn)||1)*(H-pad*1.5),x=i=>8+i/36*(W-16);
+ s.innerHTML=`<line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".35"/><polyline fill="none" stroke="var(--tom)" stroke-width="3" points="${pts.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>
+ ${[0,12,24,36].map(i=>`<text x="${x(i)}" text-anchor="${i?i===36?'end':'middle':'start'}" y="${H-4}" font-size="12" fill="currentColor" opacity=".6">${i?i+' mo':'Now'}</text>`).join('')}
+ ${ok&&r.pay<=36?`<circle cx="${x(r.pay)}" cy="${y(0)}" r="6" fill="var(--sem)" stroke="currentColor"/>`:''}`};
+ if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s);draw();
+}
+function rSaved(){const el=$('#saved');if(!el)return;el.innerHTML=rois.length?`<table class="stack"><thead><tr><th>Scenario</th><th>Cost</th><th>Payback</th><th></th></tr></thead><tbody>${rois.slice().sort(byName).map(r=>{const c=calc(r);return `<tr><td>${esc(r.name)}</td><td class="n">${aud(c.cost)}</td><td class="n">${isFinite(c.pay)?c.pay.toFixed(1)+' mo':'never'}</td><td><button class="btn alt" data-load="${esc(r.id)}">Open</button> <button class="x" data-delr="${esc(r.id)}" aria-label="Delete scenario">×</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mut">None saved yet.</p>'}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.dept){dept=d.dept;editing=undefined;render()}
+ else if(d.p){const p=staff.find(x=>x.id===d.p);if(!p)return;const n=(st(p,d.k)+1)%3;write(p.id,()=>col('staff').doc(p.id).update({skills:{[d.k]:{s:n,d:today()}}}))}
+ else if(d.edit){editing=d.edit;confirmDel=null;render();$('#pf input').focus()}
+ else if('cancel' in d){editing=undefined;confirmDel=null;render()}
+ else if(d.delp){if(confirmDel!==d.delp){confirmDel=d.delp;render();return}write(d.delp,()=>col('staff').doc(d.delp).delete());editing=undefined;confirmDel=null}
+ else if(d.done){write(d.done,()=>col('staff').doc(d.done).update({newStarter:false}))}
+ else if(d.delm){if(confirmDel!==d.delm){confirmDel=d.delm;render();return}write(d.delm,()=>col('machines').doc(d.delm).delete());confirmDel=null}
+ else if(d.dell){write(d.dell,()=>col('logs').doc(d.dell).delete())}
+ else if(d.delr){write(d.delr,()=>col('roi').doc(d.delr).delete())}
+ else if(d.load){const r=rois.find(x=>x.id===d.load);if(!r)return;RF.forEach(([k])=>{roiV[k]=r[k]??roiV[k];const i=$('#rf [name="'+k+'"]');if(i)i.value=roiV[k]});rRes()}
+});
+document.addEventListener('change',e=>{const i=e.target;if(i.dataset.onb){const id=i.dataset.onb;write(id,()=>col('staff').doc(id).update({onboarding:{[i.dataset.k]:i.checked}}))}});
+document.addEventListener('input',e=>{if(e.target.closest('#rf')){const i=e.target;roiV[i.name]=i.type==='number'?i.value:i.value;try{localStorage.setItem('ophub-roi',JSON.stringify(roiV))}catch{}rRes()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+ if(f.id==='pf'){const body={name:v.name.trim(),dept:v.dept,start:v.start||'',newStarter:!!v.ns};
+  if(editing){const id=editing;write(id,()=>col('staff').doc(id).update(body))}else if(db){write('new',()=>col('staff').add({...body,skills:{},onboarding:{}}))}else write('x',()=>0);
+  editing=undefined;dept=body.dept;render()}
+ else if(f.id==='mf'){write('newm',()=>col('machines').add({name:v.name.trim(),area:v.area,every:+v.every||0,last:v.last||''}));f.reset()}
+ else if(f.id==='lf'){const body={m:v.m,type:v.type,date:v.date,mins:+v.mins||0,cost:+v.cost||0,note:v.note||''};write('newl',()=>col('logs').add(body));f.reset();f.date.value=today()}
+ else if(f.id==='rf'){const body={...roiV};RF.forEach(([k,,t])=>{if(t==='number')body[k]=+body[k]||0});write('newr',()=>col('roi').add(body))}
+});
+window.addEventListener('hashchange',()=>{editing=undefined;render()});
+render();
+(async()=>{
+ db=typeof claude!=="undefined"?await claude.use("db"):null;
+ if(!db){note("Saving isn't available in this view. Open the hub on claude.ai while signed in.");$('#training').innerHTML='';render();return}
+ const want=4,got=new Set();const t=setTimeout(()=>note("Still connecting. What you see may be out of date."),10000);
+ const sub=(name,set)=>col(name).onSnapshot(s=>{set(s.docs.map(d=>({...d.data(),id:d.id})));if(!s.metadata.fromCache){got.add(name);if(got.size===want){clearTimeout(t);note('')}}
+  if(name==='roi')rSaved();else if(!(tab()==='roi'))render()},e=>{clearTimeout(t);note("Couldn't load "+name+" ("+e.code+").")});
+ sub('staff',v=>staff=v);sub('machines',v=>machines=v);sub('logs',v=>logs=v);sub('roi',v=>rois=v);
+})();
+}
+</script>
+</body></html>
