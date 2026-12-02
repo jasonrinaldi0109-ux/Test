@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA and Training Examples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, practical, what a floor worker and a manager actually see
+   IDEA: the phone in a staff member's hand at the station, and the email in the manager's inbox
+   PICTURE: a working phone screen (lesson, quiz, QA check) and a rendered email
+   COLOUR and TYPE: semolina band, ink, tomato for fails; Archivo + Inter (same as the Operations Hub)
+   LAYOUT: tabs; phone left, "how it works" notes right; stacks on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16140f);--ink:light-dark(#1d1b16,#f2eee3);--mut:light-dark(#6b665a,#a8a293);--line:light-dark(#e6e1d4,#332e24);--card:light-dark(#faf8f2,#1f1c15);--sem:#f2c14e;--semd:light-dark(#fbe7b0,#5a4716);--tom:#d7372b;--tomd:light-dark(#fbe1de,#4f1b16);--okd:light-dark(#e3efe0,#1f3320);--ok:light-dark(#2d6a2a,#9fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px}h3{font-size:17px}
+.top{background:var(--sem);color:#1d1b16;padding:22px max(5vw,16px) 0}
+.top p{margin:4px 0 16px;max-width:72ch;color:#3d3420}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#1d1b16;text-decoration:none;padding:11px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+main{padding:24px max(5vw,16px) 56px;max-width:1240px}
+.demo{font-size:14px;color:var(--mut);margin:0 0 16px}
+.two{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;align-items:start}
+.phone{border:10px solid #1d1b16;border-radius:36px;background:var(--bg);min-height:640px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.bar{background:var(--sem);color:#1d1b16;padding:14px 18px 12px}.bar small{display:block;font-size:13px;opacity:.75}
+.bar b{font:700 18px Archivo,sans-serif}
+.scr{padding:18px}
+.prog{height:6px;background:var(--line);border-radius:99px;margin:0 0 16px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.step{font-size:13px;color:var(--mut);font-weight:600}
+.big{font:700 24px/1.15 Archivo,sans-serif;margin:6px 0 12px}
+.pic{background:var(--card);border:1px solid var(--line);border-radius:14px;height:150px;display:grid;place-items:center;margin-bottom:14px}
+.pic svg{width:120px;height:120px}
+.btn{font:600 16px Inter,sans-serif;border-radius:10px;padding:12px 18px;min-height:48px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;width:100%}
+.btn.alt{background:none;color:var(--ink)}.btn.red{background:var(--tom);border-color:var(--tom);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.rowb{display:flex;gap:8px;margin-top:16px}.rowb .btn{flex:1}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:12px 14px;margin:8px 0;font:500 15px Inter,sans-serif;cursor:pointer;min-height:48px}
+.opt.sel{border-color:var(--ink);background:var(--semd)}
+.opt.right{border-color:var(--ok);background:var(--okd)}.opt.wrong{border-color:var(--tom);background:var(--tomd)}
+.why{font-size:14px;color:var(--mut);margin:-2px 0 10px 4px}
+label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:500;margin-bottom:12px}
+input,select,textarea{font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+textarea{min-height:70px}
+.reading{font:700 30px Archivo,sans-serif;text-align:center}
+.alert{border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-size:15px}
+.alert.f{background:var(--tomd);border:1.5px solid var(--tom)}.alert.p{background:var(--okd);border:1.5px solid var(--ok)}
+.alert b{display:block;font-family:Archivo,sans-serif;font-size:18px}
+.pf{display:flex;gap:6px;margin:4px 0 12px}.pf button{flex:1;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer}
+.pf button.on.ok{background:var(--okd);border-color:var(--ok)}.pf button.on.no{background:var(--tomd);border-color:var(--tom)}
+.pfrow{font-size:15px;font-weight:600;margin-top:6px}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 13px;font:500 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.side h2{margin-bottom:10px}.side ol,.side ul{padding-left:20px;margin:8px 0 18px}.side li{margin:6px 0}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.log{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.log td,.log th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}.log th{color:var(--mut);font-weight:600;font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.p{background:var(--okd);color:var(--ok)}.tag.f{background:var(--tom);color:#fff}.tag.m{background:var(--semd)}
+.mail{border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:760px;background:var(--bg)}
+.mh{background:var(--card);padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.mh div{margin:2px 0}.mh span{color:var(--mut);display:inline-block;width:64px}
+.mb{padding:20px 22px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 20px}
+.kpis div{border-top:3px solid var(--ink);padding-top:6px;font-size:13px;color:var(--mut)}
+.kpis b{display:block;font:700 28px Archivo,sans-serif;color:var(--ink)}.kpis .bad{border-color:var(--tom)}.kpis .bad b{color:var(--tom)}
+.mb h3{margin:20px 0 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:min(92vw,520px);box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s}.toast.on{opacity:1}
+section[hidden]{display:none}
+@media(max-width:860px){.two{grid-template-columns:1fr;gap:28px}.phone{max-width:420px;margin:0 auto}}
+@media(max-width:520px){.phone{border-width:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);min-height:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mb{padding:16px}}
+@media(prefers-reduced-motion:reduce){.prog i,.toast{transition:none}}
+</style></head>
+<body>
+<header class="top">
+<h1>QA and training: worked examples</h1>
+<p>What staff would see on their phone, and what lands in your inbox. Everything works, so try it. Sample data only: nothing here is saved or sent.</p>
+<nav><a href="#training" data-t="training">1. Training module</a><a href="#qa" data-t="qa">2. Digital QA check</a><a href="#email" data-t="email">3. Daily summary email</a></nav>
+</header>
+<main>
+<section id="training">
+<p class="demo">Example SOP: "Entering production: hygiene and PPE". Your real SOPs become modules like this one.</p>
+<div class="two"><div class="phone"><div class="bar"><small>Training · SOP-HY-01 v3</small><b>Entering production</b></div><div class="scr" id="tscr"></div></div>
+<div class="side"><h2>How it works for staff</h2>
+<ol><li>They get a link by email or SMS, or scan the QR code on the noticeboard. No login and no app.</li>
+<li>They work through the steps on their phone (about 5 minutes), then answer 5 questions.</li>
+<li>They need every answer right to pass. If they get one wrong, they see why and try again.</li>
+<li>A pass is recorded with their name, date, time, score and SOP version.</li></ol>
+<h2>What happens automatically</h2>
+<ul><li>Results land in a Google Sheet: your training record for audits.</li>
+<li>Anyone who hasn't finished by the due date gets a reminder email, and you get a list (see tab 3).</li>
+<li>When an SOP is updated to a new version, everyone who passed the old one is asked to redo it.</li>
+<li>To add a module, send me the SOP. I write the steps and quiz, and you check them before they go live.</li></ul>
+<div class="note"><b>Two things to keep in mind.</b> Required training is generally paid time, so add the time to their Tanda hours. A passed quiz shows someone understood the SOP. A supervisor still signs them off on your training matrix after watching them do the job.</div></div></div>
+</section>
+
+<section id="qa" hidden>
+<p class="demo">Example checks with example limits. Your real ones come from your HACCP plan. Try entering 71 for the cooked filling to see a fail.</p>
+<div class="two"><div class="phone"><div class="bar"><small>QA check · scanned at station</small><b id="qtitle">Cooked filling: core temp</b></div><div class="scr" id="qscr"></div></div>
+<div class="side"><h2>How it works</h2>
+<ol><li>Each station has a QR code. Staff scan it and the right check opens with the limits built in.</li>
+<li>They enter the reading. The form shows straight away whether it passes against your critical limit.</li>
+<li>If it fails, they can't submit without choosing a corrective action. The fail is emailed to you within a minute.</li>
+<li>Every check is timestamped, with name, reading and action, in one sheet: your HACCP record.</li>
+<li>Scheduled checks that weren't done show as missed in your daily email.</li></ol>
+<h2>Today's log</h2><div style="overflow-x:auto"><table class="log" id="qlog"></table></div>
+<p class="demo" style="margin-top:12px">Before you drop paper: check with your auditor that digital records meet their requirements. Run both for a few weeks.</p></div></div>
+</section>
+
+<section id="email" hidden>
+<p class="demo">What arrives each afternoon at 4pm. It updates live with anything you do in tabs 1 and 2.</p>
+<div class="mail"><div class="mh"><div><span>From</span>QA &amp; Training system</div><div><span>To</span>Jason Rinaldi</div><div><span>Subject</span><b id="msub"></b></div></div><div class="mb" id="mbody"></div></div>
+<div class="note" style="max-width:760px"><b>Instant alerts as well.</b> A fail doesn't wait for 4pm: you get a short email the moment it's submitted. Staff overdue on training get their own reminder. The daily email is the end-of-day roll-up.</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),4200)};
+const ico=p=>`<svg viewBox="0 0 120 120" aria-hidden="true">${p}</svg>`;
+const S='stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const STEPS=[
+["Sick? Stop here","If you've had vomiting, diarrhoea or a fever in the last 48 hours, tell your supervisor before you go in. Don't start work.",ico(`<circle cx="60" cy="60" r="44" ${S}/><path d="M38 38l44 44" ${S}/>`)],
+["Jewellery and watch off","Take off rings, earrings, piercings and your watch. They hide germs and can fall into product.",ico(`<circle cx="60" cy="66" r="26" ${S}/><path d="M48 40l12-16 12 16" ${S}/>`)],
+["Hairnet first","Put your hairnet on before your coat, with all hair tucked in. Beard net if you have facial hair.",ico(`<path d="M24 70c0-24 16-40 36-40s36 16 36 40" ${S}/><path d="M24 70h72M40 46l8 24M60 30v40M80 46l-8 24" ${S}/>`)],
+["Clean coat and boots","Put on a clean coat and your work boots. Coats stay on site: never wear them outside or in the lunch room.",ico(`<path d="M44 24l16 12 16-12 20 14-10 16-8-4v46H42V50l-8 4-10-16z" ${S}/>`)],
+["Wash your hands: 20 seconds","Wet, soap, then scrub for 20 seconds: palms, backs, between fingers, thumbs, nails. Rinse and dry with paper towel, then bin it.",ico(`<path d="M30 74c0-20 10-34 30-34s30 14 30 34-14 26-30 26-30-6-30-26z" ${S}/><path d="M60 16v14M44 22l6 10M76 22l-6 10" ${S}/>`)],
+["Cover cuts in blue","Cover any cut with a blue detectable plaster. Blue is easy to spot in food, and the metal detector picks it up.",ico(`<rect x="22" y="46" width="76" height="28" rx="14" ${S}/><rect x="48" y="46" width="24" height="28" ${S}/>`)]];
+const QUIZ=[
+["How long should you scrub your hands for?",["5 seconds","20 seconds","2 minutes"],1,"20 seconds of scrubbing, not counting rinsing and drying."],
+["You had diarrhoea last night but feel fine this morning. What do you do?",["Start work as normal","Tell your supervisor before going in","Wear gloves and start"],1,"Within 48 hours you can still spread illness. Your supervisor decides."],
+["Which plaster do you use on a cut?",["Skin-coloured","Any plaster","Blue detectable"],2,"Blue shows up in food and the metal detector picks it up."],
+["When does the hairnet go on?",["Before the coat, covering all hair","After you reach your station","Only if your hair is long"],0,"Hairnet first, all hair in, every time."],
+["Where can you wear your coat?",["Anywhere on site","In production only","Outside on breaks"],1,"Coats stay in production so they don't pick up dirt from outside."]];
+let T={i:0,mode:'learn',ans:{},checked:false,name:''};
+let training=[{n:'Packing 2',d:'30 Nov',s:'overdue'},{n:'Packing 5',d:'30 Nov',s:'overdue'},{n:'Kitchen 1',d:'30 Nov',s:'overdue'},{n:'Pasta 3',t:'8:42am',s:'done',sc:'5/5'}];
+function rT(){const el=$('#tscr');const tot=STEPS.length+1;
+ if(T.mode==='learn'){const [h,b,p]=STEPS[T.i];
+  el.innerHTML=`<div class="prog"><i style="width:${(T.i+1)/tot*100}%"></i></div><div class="step">Step ${T.i+1} of ${STEPS.length}</div><div class="big">${h}</div><div class="pic">${p}</div><p>${b}</p>
+  <div class="rowb">${T.i?'<button class="btn alt" data-tb="-1">Back</button>':''}<button class="btn" data-tb="1">${T.i===STEPS.length-1?'Start the quiz':'Next'}</button></div>`}
+ else if(T.mode==='quiz'){const all=Object.keys(T.ans).length===QUIZ.length;const right=QUIZ.filter((q,i)=>T.ans[i]===q[2]).length;
+  el.innerHTML=`<div class="prog"><i style="width:100%"></i></div><div class="step">Quiz · 5 questions · all must be right</div>
+  ${QUIZ.map((q,i)=>`<h3 style="margin:16px 0 4px">${i+1}. ${q[0]}</h3>${q[1].map((o,j)=>{let c='';if(T.ans[i]===j)c='sel';if(T.checked&&T.ans[i]===j)c=j===q[2]?'right':'wrong';return `<button class="opt ${c}" data-q="${i}" data-o="${j}" aria-pressed="${T.ans[i]===j}">${o}</button>`}).join('')}${T.checked&&T.ans[i]!==q[2]?`<div class="why">${q[3]}</div>`:''}`).join('')}
+  ${T.checked&&right<QUIZ.length?`<div class="alert f"><b>${right} of 5. Nearly there</b>Check the notes under the red answers, change them and try again.</div>`:''}
+  <label style="margin-top:14px">Your name<input id="tname" value="${esc(T.name)}" autocomplete="name"></label>
+  <button class="btn" data-sub ${all?'':'disabled'}>Submit answers</button>`}
+ else{el.innerHTML=`<div class="alert p"><b>Passed: 5 of 5</b>Recorded for ${esc(T.name)} at ${now()}, SOP-HY-01 version 3.</div><p>Your supervisor will sign you off on the floor next. Thanks!</p><p class="demo">In the real version this row lands in the training sheet. Look at tab 3: you're now in today's email.</p><button class="btn alt" data-reset>Start again</button>`}}
+$('#tscr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tb){const n=T.i+ +d.tb;if(n>=STEPS.length){T.mode='quiz'}else T.i=Math.max(0,n);rT();$('#tscr').scrollIntoView({block:'nearest'})}
+ else if(d.q){T.ans[d.q]=+d.o;T.checked=false;T.name=($('#tname')||{}).value||T.name;rT()}
+ else if('sub' in d){T.name=($('#tname').value||'').trim();if(!T.name){$('#tname').focus();toast('Type your name first.');return}T.checked=true;
+  if(QUIZ.every((q,i)=>T.ans[i]===q[2])){T.mode='done';training.push({n:T.name,t:now(),s:'done',sc:'5/5'});rE()}rT()}
+ else if('reset' in d){T={i:0,mode:'learn',ans:{},checked:false,name:''};rT()}});
+$('#tscr').addEventListener('input',e=>{if(e.target.id==='tname'){T.name=e.target.value}});
+
+const CH={
+cook:{t:'Cooked filling: core temp',ccp:'CCP 2 · Cooking',kind:'num',unit:'°C',min:75,lab:'Core temperature',help:'Probe the thickest part. Wait for the reading to settle.',batch:true,acts:['Kept cooking and re-probed','Batch held, supervisor told','Probe checked against ice water']},
+cool:{t:'Coolroom 1: air temp',ccp:'Storage',kind:'num',unit:'°C',max:5,lab:'Display reading',help:'Read the wall display, then check with the probe thermometer.',acts:['Door shut, re-check in 30 min','Product moved to Coolroom 2','Maintenance called']},
+metal:{t:'Metal detector: start-up test',ccp:'CCP 3 · Metal detection',kind:'pf',tests:['Ferrous 2.0 mm','Non-ferrous 2.5 mm','Stainless 3.0 mm'],help:'Pass each test piece through in a pack. The reject arm must fire every time.',acts:['Line stopped, product since last good test held','Detector reset and re-tested','Supervisor told']}};
+let Q={k:'cook',val:'',batch:'B1206',pf:{},act:'',note:'',name:'Kitchen 2',saved:false};
+let log=[
+{tm:'6:05am',k:'metal',r:'All 3 rejected',ok:true,by:'Packing 3'},
+{tm:'7:30am',k:'cool',r:'3.2 °C',ok:true,by:'Dispatch 1'},
+{tm:'9:10am',k:'cook',r:'78.4 °C · B1204',ok:true,by:'Kitchen 1'},
+{tm:'11:45am',k:'cook',r:'71.0 °C · B1205',ok:false,by:'Kitchen 2',act:'Kept cooking and re-probed',note:'Re-probed at 76.1 °C, released'}];
+const SCHED=[['metal','6:00am'],['metal','12:00pm'],['cool','7:30am'],['cool','2:00pm']];
+function verdict(){const c=CH[Q.k];if(c.kind==='num'){if(Q.val===''||isNaN(+Q.val))return null;const v=+Q.val;return c.min!=null?v>=c.min:v<=c.max}
+ if(c.tests.some((_,i)=>Q.pf[i]==null))return null;return c.tests.every((_,i)=>Q.pf[i])}
+function tail(){const c=CH[Q.k],v=verdict();return `${v===null?'':v?`<div class="alert p"><b>Pass</b>Within limit.</div>`:`<div class="alert f"><b>Out of limit</b>${c.kind==='num'?(c.min!=null?'Below '+c.min+' '+c.unit:'Above '+c.max+' '+c.unit):'A test piece got through'}. Choose what you did before saving.</div>
+ <label>Corrective action<select id="qact"><option value="">Choose one…</option>${c.acts.map(a=>`<option${Q.act===a?' selected':''}>${a}</option>`).join('')}</select></label><label>Note (optional)<textarea id="qn">${esc(Q.note)}</textarea></label>`}
+ <button class="btn ${v===false?'red':''}" data-save ${v===null||(v===false&&!Q.act)?'disabled':''}>${v===false?'Save and alert manager':'Save check'}</button>`}
+function rQ(){const c=CH[Q.k];$('#qtitle').textContent=c.t;const el=$('#qscr');
+ if(Q.saved){el.innerHTML=`<div class="alert ${Q.saved.ok?'p':'f'}"><b>${Q.saved.ok?'Saved: pass':'Saved: fail recorded'}</b>${Q.saved.ok?'Thanks. That\'s logged.':'Your corrective action is logged and the manager has been emailed.'}</div><button class="btn alt" data-again>Do another check</button>`;return}
+ el.innerHTML=`<div class="chiprow" role="group" aria-label="Choose check">${Object.entries(CH).map(([k,x])=>`<button class="chip${k===Q.k?' on':''}" data-k="${k}">${x.t.split(':')[0]}</button>`).join('')}</div>
+ <div class="step">${c.ccp} · ${c.kind==='num'?(c.min!=null?'Must be '+c.min+' '+c.unit+' or above':'Must be '+c.max+' '+c.unit+' or below'):'All test pieces must be rejected'}</div><p style="margin:6px 0 14px">${c.help}</p>
+ ${c.batch?`<label>Batch number<input id="qb" value="${esc(Q.batch)}"></label>`:''}
+ ${c.kind==='num'?`<label>${c.lab} (${c.unit})<input id="qv" class="reading" type="number" step="0.1" inputmode="decimal" value="${esc(Q.val)}" placeholder="0.0"></label>`
+ :c.tests.map((t,i)=>`<div class="pfrow">${t}</div><div class="pf"><button class="${Q.pf[i]===true?'on ok':''}" data-pf="${i}" data-v="1">Rejected</button><button class="${Q.pf[i]===false?'on no':''}" data-pf="${i}" data-v="0">Not rejected</button></div>`).join('')}
+ <label>Your name<input id="qname" value="${esc(Q.name)}"></label>
+ <div id="qtail">${tail()}</div>`}
+const rTail=()=>{const t=$('#qtail');if(t)t.innerHTML=tail()};
+function rLog(){const nm=k=>CH[k].t.split(':')[0];
+ $('#qlog').innerHTML=`<tr><th>Time</th><th>Check</th><th>Reading</th><th>Result</th><th>By</th></tr>`+log.map(l=>`<tr><td style="white-space:nowrap">${esc(l.tm)}</td><td>${esc(nm(l.k))}</td><td>${esc(l.r)}${l.act?`<br><span class="demo">Action: ${esc(l.act)}${l.note?'. '+esc(l.note):''}</span>`:''}</td><td><span class="tag ${l.ok?'p':'f'}">${l.ok?'Pass':'Fail'}</span></td><td>${esc(l.by)}</td></tr>`).join('')}
+$('#qscr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.k){Q={...Q,k:d.k,val:'',pf:{},act:'',note:''};rQ()}
+ else if(d.pf){Q.pf[d.pf]=d.v==='1';Q.act='';rQ()}
+ else if('again' in d){Q={...Q,val:'',pf:{},act:'',note:'',saved:false,batch:'B'+(1206+log.filter(l=>l.k==='cook').length)};rQ()}
+ else if('save' in d){const c=CH[Q.k],ok=verdict();const r=c.kind==='num'?(+Q.val).toFixed(1)+' '+c.unit+(c.batch?' · '+Q.batch:''):(ok?'All 3 rejected':c.tests.filter((_,i)=>!Q.pf[i]).join(', ')+' not rejected');
+  log.push({tm:now(),k:Q.k,r,ok,by:Q.name||'Staff',act:ok?'':Q.act,note:ok?'':Q.note});Q.saved={ok};rQ();rLog();rE();
+  if(!ok)toast(`Email sent to Jason: "FAIL: ${c.t}, ${r}. Action: ${Q.act}"`)}});
+$('#qscr').addEventListener('input',e=>{const i=e.target;if(i.id==='qv'){Q.val=i.value;Q.act='';rTail()}else if(i.id==='qb')Q.batch=i.value;else if(i.id==='qn')Q.note=i.value;else if(i.id==='qname')Q.name=i.value});
+$('#qscr').addEventListener('change',e=>{if(e.target.id==="qact"){Q.act=e.target.value;rTail()}});
+
+function rE(){const fails=log.filter(l=>!l.ok);
+ const done=k=>log.filter(l=>l.k===k).length;
+ const missed=[];const cnt={};SCHED.forEach(([k,t])=>{cnt[k]=(cnt[k]||0)+1;if(done(k)<cnt[k])missed.push([k,t])});
+ const od=training.filter(t=>t.s==='overdue'),td=training.filter(t=>t.s==='done');
+ const d=new Date().toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+ $('#msub').textContent=`QA daily summary, ${d}: ${fails.length} fail${fails.length===1?'':'s'}, ${missed.length} missed, ${od.length} training overdue`;
+ const nm=k=>CH[k].t;
+ $('#mbody').innerHTML=`<p>Hi Jason, here's today at a glance.</p>
+ <div class="kpis"><div>Checks done<b>${log.length}</b></div><div class="${fails.length?'bad':''}">Fails<b>${fails.length}</b></div><div class="${missed.length?'bad':''}">Missed<b>${missed.length}</b></div><div class="${od.length?'bad':''}">Training overdue<b>${od.length}</b></div></div>
+ <h3>Needs a look</h3>${fails.length||missed.length?`<table class="log">${fails.map(l=>`<tr><td><span class="tag f">Fail</span></td><td><b>${esc(nm(l.k))}</b>: ${esc(l.r)}, ${esc(l.tm)}, ${esc(l.by)}<br><span class="demo">Action: ${esc(l.act)}${l.note?'. '+esc(l.note):''}</span></td></tr>`).join('')}${missed.map(([k,t])=>`<tr><td><span class="tag m">Missed</span></td><td><b>${esc(nm(k))}</b>: the ${t} check wasn't done</td></tr>`).join('')}</table>`:'<p>Nothing. Every check was done and passed.</p>'}
+ <h3>Training</h3><table class="log">${od.map(t=>`<tr><td><span class="tag m">Overdue</span></td><td>${esc(t.n)}: Entering production v3, due ${t.d}. Reminder sent.</td></tr>`).join('')}${td.map(t=>`<tr><td><span class="tag p">Passed</span></td><td>${esc(t.n)}: Entering production v3, ${t.sc} at ${esc(t.t)}. Ready for floor sign-off.</td></tr>`).join('')}</table>
+ <h3>All checks today</h3><table class="log">${log.map(l=>`<tr><td style="white-space:nowrap">${esc(l.tm)}</td><td>${esc(nm(l.k))}</td><td>${esc(l.r)}</td><td><span class="tag ${l.ok?'p':'f'}">${l.ok?'Pass':'Fail'}</span></td></tr>`).join('')}</table>
+ <p class="demo" style="margin-top:18px">Full records: QA log sheet · Training sheet. Sent automatically at 4:00pm.</p>`}
+
+function tab(){const t=['training','qa','email'].includes(location.hash.slice(1))?location.hash.slice(1):'training';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t)}
+addEventListener('hashchange',tab);tab();rT();rQ();rLog();rE();
+}
+</script>
+</body></html>
