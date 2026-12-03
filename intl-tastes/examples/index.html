@@ -73,12 +73,31 @@ section[hidden]{display:none}
 @media(max-width:860px){.two{grid-template-columns:1fr;gap:28px}.phone{max-width:420px;margin:0 auto}}
 @media(max-width:520px){.phone{border-width:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);min-height:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mb{padding:16px}}
 @media(prefers-reduced-motion:reduce){.prog i,.toast{transition:none}}
+.wdash{display:grid;gap:18px}
+.wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wk div{border-top:3px solid var(--ink);padding-top:6px;font-size:13px;color:var(--mut)}
+.wk b{display:block;font:700 clamp(22px,3vw,30px) Archivo,sans-serif;color:var(--ink);white-space:nowrap}
+.wk i{font-style:normal;font-size:12px;font-weight:600}.up{color:var(--tom)}.dn{color:var(--ok)}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px;margin:4px 0}
+.hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .t{height:14px;background:var(--line);border-radius:4px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--ink)}
+.hb .t i.w{background:var(--tom)}.hb .t i.r{background:var(--sem)}
+.hb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.trend{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:150px;margin-top:8px}
+.trend div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut);text-align:center}
+.trend .s{display:flex;flex-direction:column;justify-content:flex-end;border-radius:4px 4px 0 0;overflow:hidden}
+.trend .s i{display:block}.trend .s .w{background:var(--tom)}.trend .s .r{background:var(--sem)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);flex-wrap:wrap;margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.insight{background:var(--semd);border-radius:12px;padding:12px 14px;font-size:15px}.insight li{margin:4px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.cost{font-size:14px;color:var(--mut);margin:-4px 0 12px}
+@media(max-width:600px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <header class="top">
 <h1>QA and training: worked examples</h1>
 <p>What staff would see on their phone, and what lands in your inbox. Everything works, so try it. Sample data only: nothing here is saved or sent.</p>
-<nav><a href="#training" data-t="training">1. Training module</a><a href="#qa" data-t="qa">2. Digital QA check</a><a href="#email" data-t="email">3. Daily summary email</a></nav>
+<nav><a href="#training" data-t="training">1. Training module</a><a href="#qa" data-t="qa">2. Digital QA check</a><a href="#email" data-t="email">3. Daily summary email</a><a href="#waste" data-t="waste">4. Waste, returns and picking</a></nav>
 </header>
 <main>
 <section id="training">
@@ -114,6 +133,11 @@ section[hidden]{display:none}
 <p class="demo">What arrives each afternoon at 4pm. It updates live with anything you do in tabs 1 and 2.</p>
 <div class="mail"><div class="mh"><div><span>From</span>QA &amp; Training system</div><div><span>To</span>Jason Rinaldi</div><div><span>Subject</span><b id="msub"></b></div></div><div class="mb" id="mbody"></div></div>
 <div class="note" style="max-width:760px"><b>Instant alerts as well.</b> A fail doesn't wait for 4pm: you get a short email the moment it's submitted. Staff overdue on training get their own reminder. The daily email is the end-of-day roll-up.</div>
+</section>
+<section id="waste" hidden>
+<p class="demo">Your two forms, with the same questions and choices plus a few changes so everything totals itself. Products, customers and costs here are made up. Submit something and watch the dashboard and tab 3 update.</p>
+<div class="two"><div class="phone"><div class="bar"><small>Microsoft Forms · QR at the waste bin and dispatch bay</small><b id="wtitle">Waste & Returns Register</b></div><div class="scr" id="wscr"></div></div>
+<div class="wdash"><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><h2>Tracked automatically</h2><div class="chiprow" style="margin:0" id="wper"></div></div><div id="wdash"></div></div></div>
 </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -208,12 +232,92 @@ function rE(){const fails=log.filter(l=>!l.ok);
  <div class="kpis"><div>Checks done<b>${log.length}</b></div><div class="${fails.length?'bad':''}">Fails<b>${fails.length}</b></div><div class="${missed.length?'bad':''}">Missed<b>${missed.length}</b></div><div class="${od.length?'bad':''}">Training overdue<b>${od.length}</b></div></div>
  <h3>Needs a look</h3>${fails.length||missed.length?`<table class="log">${fails.map(l=>`<tr><td><span class="tag f">Fail</span></td><td><b>${esc(nm(l.k))}</b>: ${esc(l.r)}, ${esc(l.tm)}, ${esc(l.by)}<br><span class="demo">Action: ${esc(l.act)}${l.note?'. '+esc(l.note):''}</span></td></tr>`).join('')}${missed.map(([k,t])=>`<tr><td><span class="tag m">Missed</span></td><td><b>${esc(nm(k))}</b>: the ${t} check wasn't done</td></tr>`).join('')}</table>`:'<p>Nothing. Every check was done and passed.</p>'}
  <h3>Training</h3><table class="log">${od.map(t=>`<tr><td><span class="tag m">Overdue</span></td><td>${esc(t.n)}: Entering production v3, due ${t.d}. Reminder sent.</td></tr>`).join('')}${td.map(t=>`<tr><td><span class="tag p">Passed</span></td><td>${esc(t.n)}: Entering production v3, ${t.sc} at ${esc(t.t)}. Ready for floor sign-off.</td></tr>`).join('')}</table>
+ ${wasteMail()}
  <h3>All checks today</h3><table class="log">${log.map(l=>`<tr><td style="white-space:nowrap">${esc(l.tm)}</td><td>${esc(nm(l.k))}</td><td>${esc(l.r)}</td><td><span class="tag ${l.ok?'p':'f'}">${l.ok?'Pass':'Fail'}</span></td></tr>`).join('')}</table>
  <p class="demo" style="margin-top:18px">Full records: QA log sheet · Training sheet. Sent automatically at 4:00pm.</p>`}
 
-function tab(){const t=['training','qa','email'].includes(location.hash.slice(1))?location.hash.slice(1):'training';
+
+const PROD=[["Spinach & ricotta ravioli 1 kg",9.5,6],["Beef lasagne 2 kg",14,4],["Potato gnocchi 500 g",2.8,12],["Fettuccine 1 kg",4.2,10],["Pizza base 12 inch",1.6,20],["Napoli sauce 5 kg",11,2]];
+const WTYPES=['Waste – Finished Product','Waste – Damaged','Return – Customer','Return – Internal','Other'];
+const WREAS=['Out of Date','Damaged','Production Error','Supplier Issue','Other'];
+const DISP=['Thrown Out','Donated','Reworked','Returned to Supplier','Back in Stock','Other'];
+const PREAS=['Miss Picked','Wrong Product Sent','Admin Error','Customer Error','Short Stock – Supplier Delay','Short Stock – Production Delay','Short Stock – Inventory Count Error','Short Stock – High Unexpected Demand','Short Stock – Wasn’t Scheduled','Other'];
+const VIA=['Customer Call','Customer Email','Customer Text','Internal Staff Noticed'];
+const CUST=['Customer A','Customer B','Customer C','Customer D'];const PICKERS=['Dispatch 1','Dispatch 2','Warehouse'];
+const iso=d=>d.toISOString().slice(0,10);const mon=d=>{const x=new Date(d);x.setHours(12);x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
+const aud=n=>'$'+Math.round(n).toLocaleString('en-AU');
+const isW=t=>t.startsWith('Waste'),isR=t=>t.startsWith('Return');
+let W=[];{let a=11;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const pick=(arr,w)=>{if(!w)return arr[Math.floor(r()*arr.length)];let x=r()*w.reduce((s,v)=>s+v,0);for(let i=0;i<arr.length;i++){x-=w[i];if(x<0)return arr[i]}return arr[0]};
+ for(let dd=55;dd>=1;dd--){const d=new Date();d.setDate(d.getDate()-dd);if(d.getDay()===0||d.getDay()===6)continue;const day=iso(d);const late=dd<15;
+  const nw=r()<.8?1+(r()<.4):0;for(let i=0;i<nw;i++){const pi=pick([0,1,2,3,4,5],[late?5:2,2,2,2,2,1]);const pr=PROD[pi];const type=pick(WTYPES,[5,3,2,1,0.3]);
+   const reason=isR(type)?pick(WREAS,[1,4,1,1,1]):pick(WREAS,[3,2,pi===0&&late?7:2,1,0.5]);const q=Math.round(3+r()*20);
+   W.push({d:day,f:'wr',type,prod:pr[0],qty:q,cost:q*pr[1],reason,disp:pick(DISP,[6,2,2,1,1,0.3]),cust:isR(type)&&type.endsWith('Customer')?pick(CUST):'',by:'Sample'})}
+  if(r()<.5){const pr=pick(PROD);const c=1+Math.floor(r()*4);W.push({d:day,f:'pe',prod:pr[0],qty:c,cost:c*pr[2]*pr[1],reason:pick(PREAS,[3,2,1,0.5,1,late?4:1.5,1,1,1,0.3]),via:pick(VIA,[3,3,1,2]),cust:pick(CUST),picker:pick(PICKERS,[3,3,1]),ord:'SO-'+(48200+Math.floor(r()*900)),by:'Sample'})}}}
+let F={f:'wr',type:'',prod:0,qty:'',cust:'',reason:'',root:'',disp:'',note:'',ord:'',via:'',picker:'',name:'Jason Rinaldi',done:null};let per='4w';
+function fOk(){if(F.f==='wr')return F.type&&F.qty>0&&F.reason&&F.disp&&(!F.type.endsWith('Customer')||F.cust);return F.cust&&F.qty>0&&F.reason&&F.via&&F.picker}
+function fCost(){const pr=PROD[F.prod];return F.f==='wr'?(+F.qty||0)*pr[1]:(+F.qty||0)*pr[2]*pr[1]}
+function costLine(){const c=fCost();return c?(F.f==='wr'?'Estimated financial impact: <b>'+aud(c)+'</b> (worked out for you)':'Order value affected: <b>'+aud(c)+'</b>'):(F.f==='wr'?'Financial impact is worked out from product cost':'Order value is worked out from the cartons')}
+const sel=(id,opts,v,ph='Choose…')=>`<select id="${id}"><option value="">${ph}</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+function rW(){const el=$('#wscr');$('#wtitle').textContent=F.f==='wr'?'Waste & Returns Register':'Picking Errors Data Form';
+ if(F.done){el.innerHTML=`<div class="alert p"><b>Submitted</b>${F.done}</div><button class="btn alt" data-wnew>Submit another</button>`;return}
+ const prodSel=`<label>Product${sel('wp',PROD.map(p=>p[0]),PROD[F.prod][0],null).replace('<option value="">null</option>','')}</label>`;
+ el.innerHTML=`<div class="chiprow" role="group" aria-label="Which form">${[['wr','Waste & returns'],['pe','Picking error']].map(([k,l])=>`<button class="chip${k===F.f?' on':''}" data-wf="${k}">${l}</button>`).join('')}</div>
+ <p class="demo" style="margin:0 0 12px">Date and your name are filled in from your Microsoft sign-in: <b>${new Date().toLocaleDateString('en-AU')}</b>, <b>${esc(F.name)}</b></p>
+ ${F.f==='wr'?`<label>Type of issue${sel('wt',WTYPES,F.type)}</label>
+ ${F.type.endsWith('Customer')?`<label>Customer${sel('wcu',CUST,F.cust)}</label>`:''}
+ ${prodSel}<label>Quantity affected (units)<input id="wq" type="number" min="0" inputmode="numeric" value="${esc(F.qty)}"></label><p class="cost" id="wc">${costLine()}</p>
+ <label>Reason${sel('wr',WREAS,F.reason)}</label><label>Root cause (if known)<input id="wrc" value="${esc(F.root)}"></label>
+ <label>Disposal method${sel('wd',DISP,F.disp)}</label>`
+ :`<label>Customer${sel('wcu',CUST,F.cust)}</label><label>Order number (new)<input id="wo" value="${esc(F.ord)}" placeholder="SO-"></label>
+ ${prodSel}<label>Number of cartons<input id="wq" type="number" min="0" inputmode="numeric" value="${esc(F.qty)}"></label><p class="cost" id="wc">${costLine()}</p>
+ <label>Reason for error${sel('wr',PREAS,F.reason)}</label><label>Reported via${sel('wv',VIA,F.via)}</label><label>Who picked the order${sel('wpk',PICKERS,F.picker)}</label>`}
+ <label>Photo (new, optional)<input id="wph" type="file" accept="image/*"></label><label>Additional notes<input id="wn" value="${esc(F.note)}"></label>
+ <button class="btn" data-wsave ${fOk()?'':'disabled'}>Submit</button>`}
+const wOk=()=>{const b=$('[data-wsave]');if(b)b.disabled=!fOk()};
+$('#wscr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.wf){F={...F,f:b.dataset.wf,reason:'',qty:'',cust:''};rW()}
+ else if('wnew' in b.dataset){F={...F,type:'',qty:'',cust:'',reason:'',root:'',disp:'',note:'',ord:'',via:'',picker:'',done:null};rW()}
+ else if('wsave' in b.dataset){const pr=PROD[F.prod],c=fCost();const e={d:iso(new Date()),f:F.f,prod:pr[0],qty:+F.qty,cost:c,reason:F.reason,cust:F.cust,by:F.name,note:F.note,now:true};
+  if(F.f==='wr')Object.assign(e,{type:F.type,disp:F.disp,root:F.root});else Object.assign(e,{via:F.via,picker:F.picker,ord:F.ord});W.push(e);
+  F.done=F.f==='wr'?`${esc(F.type)}: ${F.qty} × ${esc(pr[0])}, ${aud(c)}. It's in the register, the dashboard and today's summary.`:`Picking error for ${esc(F.cust)}: ${F.qty} cartons of ${esc(pr[0])} (${esc(F.reason)}). It's in the dashboard and today's summary.`;
+  if(F.f==='pe'){toast(`Email sent to Jason and dispatch: "Picking error, ${F.cust}: ${F.reason}"`);F.done+=' Jason and dispatch were emailed straight away.'}
+  else if(c>=150){toast(`Email sent to Jason: "${F.type} ${aud(c)}: ${pr[0]}, ${F.reason}"`);F.done+=' Over $150, so Jason was emailed straight away.'}
+  rW();rWD();rE()}});
+$('#wscr').addEventListener('input',e=>{const i=e.target;const m={wq:'qty',wo:'ord',wn:'note',wrc:'root'};if(m[i.id]){F[m[i.id]]=i.value;if(i.id==='wq')$('#wc').innerHTML=costLine();wOk()}});
+$('#wscr').addEventListener('change',e=>{const i=e.target;const m={wt:'type',wcu:'cust',wr:'reason',wd:'disp',wv:'via',wpk:'picker'};
+ if(i.id==='wp'){F.prod=PROD.findIndex(p=>p[0]===i.value);$('#wc').innerHTML=costLine()}else if(i.id==='wt'){F.type=i.value;if(!F.type.endsWith('Customer'))F.cust='';rW()}else if(m[i.id]){F[m[i.id]]=i.value;wOk()}});
+const PERS={'1w':['This week',1],'4w':['Last 4 weeks',4],'8w':['8 weeks',8]};
+$('#wper').addEventListener('click',e=>{const b=e.target.closest('button');if(b){per=b.dataset.p;rWD()}});
+function rWD(){$('#wper').innerHTML=Object.entries(PERS).map(([k,v])=>`<button class="chip${k===per?' on':''}" data-p="${k}">${v[0]}</button>`).join('');
+ const wks=[];{const m=new Date(mon(new Date())+'T12:00:00');for(let i=7;i>=0;i--){const x=new Date(m);x.setDate(x.getDate()-7*i);wks.push(iso(x))}}
+ const n=PERS[per][1],from=wks[8-n],prevFrom=wks[Math.max(0,8-2*n)];
+ const cur=W.filter(x=>x.d>=from),prev=n<=4?W.filter(x=>x.d>=prevFrom&&x.d<from):[];
+ const tot=(a,f)=>a.filter(f).reduce((s,x)=>s+x.cost,0),cnt=(a,f)=>a.filter(f).length;
+ const fW=x=>x.f==='wr'&&isW(x.type),fR=x=>x.f==='wr'&&isR(x.type),fP=x=>x.f==='pe',fWR=x=>x.f==='wr';
+ const ch=(a,b,money)=>{if(!prev.length)return '';const d=a-b;if(!Math.round(d))return '<i>same as before</i>';return `<i class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${money?aud(Math.abs(d)):Math.abs(d)} vs previous</i>`};
+ const k=[['Waste',tot(cur,fW),tot(prev,fW),1],['Returns',tot(cur,fR),tot(prev,fR),1],['Picking errors',cnt(cur,fP),cnt(prev,fP),0],['Waste + returns cost',tot(cur,fWR),tot(prev,fWR),1]];
+ const grp=(a,key,f,count)=>{const m={};a.filter(f).forEach(x=>{const v=x[key];if(v)m[v]=(m[v]||0)+(count?1:x.cost)});return Object.entries(m).sort((p,q)=>q[1]-p[1])};
+ const bars=(rows,cls,fmt)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.slice(0,6).map(([l,v])=>`<div class="hb"><span title="${esc(l)}">${esc(l)}</span><span class="t"><i class="${cls}" style="width:${v/mx*100}%"></i></span><b>${fmt(v)}</b></div>`).join('')||'<p class="demo">Nothing logged.</p>'};
+ const wr=grp(cur,'reason',fWR),dp=grp(cur,'disp',fWR),pr=grp(cur,'reason',fP,1),pp=grp(cur,'prod',fWR),cu=grp(cur,'cust',x=>x.cust,1),pk=grp(cur,'picker',fP,1);
+ const pe=cnt(cur,fP),ss=cur.filter(x=>fP(x)&&x.reason.startsWith('Short Stock'));const ssg=grp(ss,'reason',()=>true,1);const wrt=tot(cur,fWR);const ins=[];
+ if(wr[0]&&wrt)ins.push(`<b>${esc(wr[0][0])}</b> is behind ${Math.round(wr[0][1]/wrt*100)}% of waste and returns cost (${aud(wr[0][1])}).`);
+ if(pe&&ss.length)ins.push(`<b>Short stock</b> caused ${ss.length} of ${pe} picking errors, mostly <b>${esc(ssg[0][0].replace('Short Stock – ',''))}</b> (${ssg[0][1]}).`);
+ const th=dp.find(x=>x[0]==='Thrown Out');if(th&&wrt)ins.push(`${aud(th[1])} (${Math.round(th[1]/wrt*100)}%) was thrown out rather than reworked or donated.`);
+ if(pp[0])ins.push(`<b>${esc(pp[0][0])}</b> is the costliest product (${aud(pp[0][1])}).`);
+ const tw=wks.map(w=>{const e=new Date(w+'T12:00:00');e.setDate(e.getDate()+7);const a=W.filter(x=>x.d>=w&&x.d<iso(e));return {w,wa:tot(a,fW),re:tot(a,fR),pe:cnt(a,fP)}});const tmx=Math.max(1,...tw.map(x=>x.wa+x.re));
+ const recent=W.slice().sort((a,b)=>(b.now?1:0)-(a.now?1:0)||b.d.localeCompare(a.d)).slice(0,8);
+ $('#wdash').innerHTML=`<div class="wk">${k.map(([l,v,pv,m])=>`<div>${l}<b>${m?aud(v):v}</b>${ch(v,pv,m)}</div>`).join('')}</div>
+ <div class="insight"><b>What stands out</b><ul style="margin:6px 0 0;padding-left:18px">${ins.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div><h3>Each week, last 8 weeks</h3><div class="trend">${tw.map(x=>`<div><div class="s" style="height:${(x.wa+x.re)/tmx*120}px" title="Waste ${aud(x.wa)}, returns ${aud(x.re)}, ${x.pe} picking errors"><i class="r" style="height:${x.wa+x.re?x.re/(x.wa+x.re)*100:0}%"></i><i class="w" style="height:${x.wa+x.re?x.wa/(x.wa+x.re)*100:0}%"></i></div>${new Date(x.w+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'})}<br>${x.pe} pick err.</div>`).join('')}</div>
+ <div class="legend"><span><i style="background:var(--tom)"></i>Waste $</span><span><i style="background:var(--sem)"></i>Returns $</span><span>Picking errors counted under each week</span></div></div>
+ <div class="cols"><div><h3>Waste and returns by reason</h3>${bars(wr,'w',aud)}</div><div><h3>Where it went</h3>${bars(dp,'r',aud)}</div><div><h3>Picking errors by reason</h3>${bars(pr.map(([l,v])=>[l.replace('Short Stock – ','Short: '),v]),'',v=>v)}</div><div><h3>Costliest products</h3>${bars(pp,'',aud)}</div><div><h3>Customers affected</h3>${bars(cu,'',v=>v+' issue'+(v===1?'':'s'))}</div><div><h3>Picking errors by picker</h3>${bars(pk,'',v=>v)}<p class="demo">For coaching, not blame. Many errors start with stock or admin.</p></div></div>
+ <div><h3>Latest reports</h3><div style="overflow-x:auto"><table class="log"><tr><th>Date</th><th>Type</th><th>Product</th><th>Reason</th><th>Value</th></tr>${recent.map(x=>`<tr><td style="white-space:nowrap">${x.now?'Today':new Date(x.d+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</td><td><span class="tag ${x.f==='pe'?'p':isW(x.type)?'f':'m'}">${x.f==='pe'?'Picking error':esc(x.type)}</span></td><td>${esc(x.prod)}${x.cust?`<br><span class="demo">${esc(x.cust)}${x.ord?' · '+esc(x.ord):''}</span>`:''}</td><td>${esc(x.reason)}</td><td style="text-align:right;white-space:nowrap">${aud(x.cost)}</td></tr>`).join('')}</table></div></div>`}
+function wasteMail(){const t=iso(new Date());const a=W.filter(x=>x.d===t);const wr=a.filter(x=>x.f==='wr'),pe=a.filter(x=>x.f==='pe');
+ return `<h3>Waste, returns and picking errors today</h3>${a.length?`<table class="log">${a.map(x=>`<tr><td><span class="tag ${x.f==='pe'?'p':isW(x.type)?'f':'m'}">${x.f==='pe'?'Picking error':esc(x.type)}</span></td><td>${esc(x.prod)}: ${x.qty}${x.f==='pe'?' cartons':' units'}, ${esc(x.reason)}${x.cust?', '+esc(x.cust):''} · <b>${aud(x.cost)}</b></td></tr>`).join('')}</table><p class="demo">Waste and returns ${aud(wr.reduce((q,x)=>q+x.cost,0))} · ${pe.length} picking error${pe.length===1?'':'s'}.</p>`:'<p>None reported today.</p>'}`}
+function tab(){const t=['training','qa','email','waste'].includes(location.hash.slice(1))?location.hash.slice(1):'training';
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t)}
-addEventListener('hashchange',tab);tab();rT();rQ();rLog();rE();
+addEventListener('hashchange',tab);tab();rT();rQ();rLog();rW();rWD();rE();
 }
 </script>
 </body></html>
