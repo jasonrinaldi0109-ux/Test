@@ -150,9 +150,14 @@ def main():
     txs = load(data_dir, "transactions.json", [])
     dismissed = [x.strip()[:60] for x in load(data_dir, "dismissed.json", [])]
 
-    earned = defaultdict(lambda: defaultdict(dict))   # who -> date -> cat -> (pts, source)
+    earned = defaultdict(lambda: defaultdict(list))   # who -> date -> [(cat, pts, source)]; every session counts
     spent = defaultdict(lambda: defaultdict(list))    # who -> date -> [(cat, pts, note)]
     flags = []
+    ONCE_A_DAY = {"whoop_green", "sleep_85"}  # one reading per day, so one point at most
+
+    def add_once(who, d, cat, src):
+        if not any(c == cat for c, _, _ in earned[who][d]):
+            earned[who][d].append((cat, EARN[cat], src))
     exercise_min = defaultdict(float)
 
     # --- Jason: WHOOP workouts
@@ -169,7 +174,7 @@ def main():
         if note:
             flags.append({"date": d.isoformat(), "who": "Jason", "flag": note})
         if cat:
-            earned["Jason"][d].setdefault(cat, (EARN[cat], "WHOOP"))
+            earned["Jason"][d].append((cat, EARN[cat], "WHOOP"))
 
     # --- Jason: recovery + sleep (credited to the wake date)
     rec_by = {}
@@ -178,7 +183,7 @@ def main():
         sc = r.get("score") or {}
         rec_by[d] = sc
         if START <= d <= last and (sc.get("recovery_score") or 0) >= R["whoop_green_min"]:
-            earned["Jason"][d].setdefault("whoop_green", (EARN["whoop_green"], "WHOOP"))
+            add_once("Jason", d, "whoop_green", "WHOOP")
     sleep_by = {}
     for s in sleep:
         if s.get("nap"):
@@ -189,7 +194,7 @@ def main():
         if perf is None:
             perf = s.get("performance_pct") or s.get("sleep_performance")
         if START <= d <= last and (perf or 0) >= R["sleep_perf_min"]:
-            earned["Jason"][d].setdefault("sleep_85", (EARN["sleep_85"], "WHOOP"))
+            add_once("Jason", d, "sleep_85", "WHOOP")
 
     # --- Activity log (both people)
     logged_spend_days = defaultdict(set)
@@ -212,7 +217,7 @@ def main():
                 flags.append({"date": d.isoformat(), "who": who, "flag": f"Adjust row has no number in Points: {row}"})
                 continue
             if pts >= 0:
-                earned[who][d][f"adjust{len(earned[who][d])}"] = (pts, "log: " + (note or "adjust"))
+                earned[who][d].append(("adjust", pts, "log: " + (note or "adjust")))
             else:
                 spent[who][d].append(("adjust", -pts, note or "adjust"))
             continue
@@ -238,7 +243,10 @@ def main():
             if not any(c == "alcohol" and p > 0 for c, p, _ in spent[who][d]) or cost == 0:
                 spent[who][d].append(("alcohol", cost, why))
             continue
-        earned[who][d].setdefault(cat, (EARN[cat], "log"))
+        if cat in ONCE_A_DAY:
+            add_once(who, d, cat, "log")
+        else:
+            earned[who][d].append((cat, EARN[cat], "log"))
 
     # --- PocketSmith: possible meals out / drinks to confirm (never charged)
     drink_re = re.compile(r"hotel|brew|bar\b|winery|wine|cellar|liquor|bottle|bws|dan murphy|tavern|pub\b|distill|rabbit ho|fall from grace", re.I)
@@ -278,7 +286,7 @@ def main():
         bal = 0.0
         daily, weeks = [], {}
         for d in days:
-            e = sum(p for p, _ in earned[who][d].values())
+            e = sum(p for _, p, _ in earned[who][d])
             s = sum(p for _, p, _ in spent[who][d])
             bal += e - s
             if bal < 0:
@@ -286,9 +294,9 @@ def main():
                               "flag": f"Balance went below zero ({bal:g}): points spent before they were earned."})
             daily.append({
                 "date": d.isoformat(), "week": week_of(d), "free_day": d in FREE,
-                "earned": e, "earned_items": [f"{LABEL.get(c.rstrip('0123456789'), c)} {p:g}"
+                "earned": e, "earned_items": [f"{LABEL.get(c, c)} {p:g}"
                                               + (" (log)" if src.startswith("log") else "")
-                                              for c, (p, src) in earned[who][d].items()],
+                                              for c, p, src in earned[who][d]],
                 "spent": s, "spent_items": [f"{LABEL[c]} {p:g}" + (f" ({n})" if n else "") for c, p, n in spent[who][d]],
                 "balance": bal,
             })
@@ -309,7 +317,7 @@ def main():
     wk_days = [x for x in days if wk_start <= x <= last]
     cats = defaultdict(int)
     for x in wk_days:
-        for c in earned["Jason"][x]:
+        for c, _, _ in earned["Jason"][x]:
             cats[c] += 1
     sl = [sleep_by[x] for x in wk_days if x in sleep_by]
 

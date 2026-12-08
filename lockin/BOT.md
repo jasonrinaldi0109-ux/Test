@@ -66,7 +66,9 @@ TODAY = today's date in Australia/Adelaide.
   sleep performance ≥ 85%, both credited to the wake date.
 - Logged by hand in the Activity log: all of Holly's points (her WHOOP is not
   connected), sprints, pole, meals out, drinking days, corrections (Adjust).
-- Each activity type counts once per person per day (gym + basketball = 6).
+- Every session counts, including the same activity twice in a day (two
+  basketball sessions = 6, gym + basketball = 6). WHOOP green and sleep 85%+
+  count once a day. Jason logs only sessions WHOOP missed, so nothing doubles.
 - Meal out = 10 each; a drinking day = 15, first 2 drinks free (1–2 drinks
   cost 0). Free days (18–19 Dec, 24–25 Dec, 30 Dec–2 Jan) cost nothing.
 - Weekly minimum earned: weeks 1–2: 20, 3–5: 24, 6–8: 28. Unspent points
