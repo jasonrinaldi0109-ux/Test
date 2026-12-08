@@ -1,0 +1,38 @@
+{
+  "title": "Summer Lock-In 2026-27",
+  "doc_id": "dc6c126e-8370-477e-8f95-694e85272d92",
+  "start": "2026-12-07",
+  "end": "2027-01-31",
+  "utc_offset_hours": 10.5,
+  "people": ["Jason", "Holly"],
+  "earn": {
+    "gym": 3, "sprints": 3, "pole": 3, "basketball": 3,
+    "racquet_boxing": 2, "other_active": 2, "pilates_yoga": 1,
+    "whoop_green": 1, "sleep_85": 1
+  },
+  "spend": {"meal_out": 10, "alcohol": 15, "free_drinks_per_day": 2},
+  "weekly_minimum": [[1, 2, 20], [3, 5, 24], [6, 8, 28]],
+  "free_days": ["2026-12-18", "2026-12-19", "2026-12-24", "2026-12-25",
+                "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"],
+  "whoop_green_min": 67,
+  "sleep_perf_min": 85,
+  "basketball_play_min": {"strain": 8, "avg_hr": 100},
+  "long_walk_min_minutes": 45,
+  "jason_goals": {
+    "gym_per_week": 4, "sprints_per_week": 1, "basketball_per_week": 3,
+    "racquet_boxing_per_week": 1, "daily_exercise_minutes": 30,
+    "sleep_avg_hours": 7.5, "asleep_by": "23:00", "asleep_by_nights": 5,
+    "up_by": "07:30", "hrv_7d_avg": 80
+  },
+  "whoop_sports": {
+    "gym": ["weightlifting", "weightlifting_msk", "powerlifting", "functional_fitness", "crossfit", "strength_trainer"],
+    "sprints": ["sprinting", "track_and_field", "track_&_field"],
+    "basketball": ["basketball"],
+    "pole": ["pole_dancing", "pole"],
+    "racquet_boxing": ["tennis", "pickleball", "padel", "squash", "badminton", "table_tennis", "boxing", "kickboxing", "martial_arts", "box_fitness"],
+    "other_active": ["hiking/rucking", "hiking", "rock_climbing", "climbing", "golf", "volleyball", "cycling", "mountain_biking", "swimming", "surfing", "spin", "rowing", "soccer", "football"],
+    "running": ["running", "jogging"],
+    "walking": ["walking"],
+    "pilates_yoga": ["pilates", "yoga", "hot_yoga", "stretching", "mobility"]
+  }
+}
