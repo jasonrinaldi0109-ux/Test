@@ -29,7 +29,7 @@ TODAY = today's date in Australia/Adelaide.
    score.stage_summary.total_in_bed_time_milli / total_awake_time_milli`.
 2. **Manual entries**: copy `lockin/log.json` to `$D/manual.json` and
    `lockin/dismissed.json` to `$D/dismissed.json`. Jason sends Holly's points,
-   sprints, meals out, drinks and corrections to Claude in chat; Claude adds
+   meals out, drinks and corrections (his own sessions all come from WHOOP) to Claude in chat; Claude adds
    them to `log.json` (rows `{date, who, what, drinks, points, note}`, date as
    YYYY-MM-DD) and pushes. Dismissed "to check" items go in `dismissed.json`.
 3. **PocketSmith** (user id 967298): `list_transactions` type debit,
@@ -43,7 +43,11 @@ TODAY = today's date in Australia/Adelaide.
    to `claude/zen-bell-l9m8ci` (fetch + merge first if the push is refused).
    The scheduled run has no Claude Docs access: don't try to edit the doc.
    Claude updates the doc from `latest.md` when Jason next chats.
-6. **Report** in the session's final message (it goes to Jason's phone):
+6. **Late entries**: Jason often logs WHOOP activities 2–4 days late. The
+   rescore from 7 Dec picks them up; compare each day's points with the previous
+   `lockin/reports/latest.md` (read it BEFORE overwriting it in step 5) and list
+   any earlier day whose points changed ("Sat 12 Dec: +3, gym added late").
+7. **Report** in the session's final message (it goes to Jason's phone):
    one or two lines: yesterday's points for each person, balances, how many
    points each still needs this week, and any "to check" items. On Monday
    runs, lead with last week's result: who hit the minimum and, if someone
@@ -57,7 +61,7 @@ TODAY = today's date in Australia/Adelaide.
   sprints, walks only if ≥ 45 min), pilates/yoga, recovery ≥ 67% (green) and
   sleep performance ≥ 85%, both credited to the wake date.
 - Sent by Jason in chat, kept in `log.json`: all of Holly's points (her WHOOP is not
-  connected), sprints, pole, meals out, drinking days, corrections (Adjust).
+  connected), meals out, drinking days, corrections (Adjust).
 - Every session counts, including the same activity twice in a day (two
   basketball sessions = 6, gym + basketball = 6). WHOOP green and sleep 85%+
   count once a day. Jason logs only sessions WHOOP missed, so nothing doubles.
