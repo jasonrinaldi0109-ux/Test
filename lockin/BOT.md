@@ -27,30 +27,22 @@ TODAY = today's date in Australia/Adelaide.
    recovery `wake_date, score.recovery_score, score.hrv_rmssd_milli`;
    sleep `wake_date, start, end, nap, score.sleep_performance_percentage,
    score.stage_summary.total_in_bed_time_milli / total_awake_time_milli`.
-2. **The doc**, Claude Docs connector (load the docs skill / guide first):
-   read the doc, then its tab. From the **Activity log** table write
-   `manual.json`: one object per non-empty row with keys
-   `date, who, what, drinks, points, note` (columns Date, Who, Activity,
-   Drinks, Points, Note; cell text as typed). From the **To check** list under
-   Daily points, write the text of every TICKED item to `dismissed.json`.
+2. **Manual entries**: copy `lockin/log.json` to `$D/manual.json` and
+   `lockin/dismissed.json` to `$D/dismissed.json`. Jason sends Holly's points,
+   sprints, meals out, drinks and corrections to Claude in chat; Claude adds
+   them to `log.json` (rows `{date, who, what, drinks, points, note}`, date as
+   YYYY-MM-DD) and pushes. Dismissed "to check" items go in `dismissed.json`.
 3. **PocketSmith** (user id 967298): `list_transactions` type debit,
    2026-12-07 to TODAY, per_page 100, every page. Save
    `[{date, amount, payee, category:{title}}]` to `transactions.json`.
    These only raise "to check" flags; nothing is charged from them.
 4. Run `python3 lockin/score.py $D` (it uses Adelaide's date). It prints
    SCORESHEET and REPORT and writes `report.md` / `report.json`.
-5. **Write back to the doc** (plain edits, not suggestions; never touch any
-   other section):
-   - Replace the whole **Weekly scoresheet** table with the SCORESHEET table
-     (guarded: `ifHash` + `ifRev` from your read).
-   - Replace everything under the **Daily points** heading (to the end of the
-     tab) with: `Updated <Ddd D Mon> from WHOOP and the Activity log.
-     Balances: Jason X, Holly Y. Rescored from 7 Dec every morning, so rows
-     added late still count.` then the REPORT table, the goals line and the
-     "To check:" checklist exactly as the script printed them (keep ticked
-     items the people ticked out of the new list: the script already drops them).
-   - If a write is refused because someone edited that block, re-read and
-     retry once; never overwrite a person's text in the Activity log.
+5. **Save the report**: copy `$D/report.md` to `lockin/reports/latest.md`
+   and `lockin/reports/<TODAY>.md`, commit ("Lock-in scores <TODAY>") and push
+   to `claude/zen-bell-l9m8ci` (fetch + merge first if the push is refused).
+   The scheduled run has no Claude Docs access: don't try to edit the doc.
+   Claude updates the doc from `latest.md` when Jason next chats.
 6. **Report** in the session's final message (it goes to Jason's phone):
    one or two lines: yesterday's points for each person, balances, how many
    points each still needs this week, and any "to check" items. On Monday
@@ -64,7 +56,7 @@ TODAY = today's date in Australia/Adelaide.
   racquet sports and boxing, other active sessions (runs flagged as maybe
   sprints, walks only if ≥ 45 min), pilates/yoga, recovery ≥ 67% (green) and
   sleep performance ≥ 85%, both credited to the wake date.
-- Logged by hand in the Activity log: all of Holly's points (her WHOOP is not
+- Sent by Jason in chat, kept in `log.json`: all of Holly's points (her WHOOP is not
   connected), sprints, pole, meals out, drinking days, corrections (Adjust).
 - Every session counts, including the same activity twice in a day (two
   basketball sessions = 6, gym + basketball = 6). WHOOP green and sleep 85%+
