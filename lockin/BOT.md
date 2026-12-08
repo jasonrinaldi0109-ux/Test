@@ -1,6 +1,6 @@
 # Summer Lock-In points bot: daily runbook
 
-Runs every morning (Adelaide time) from a scheduled task. It rescores the whole
+Runs Thursday and Sunday at 7:41pm (Adelaide time) from a scheduled task. It rescores the whole
 lock-in from 7 Dec 2026 each run, so it is safe to run twice and picks up late
 Activity log rows and WHOOP updates. Rules live in `rules.json`, scoring in
 `score.py`. The doc is "Summer Lock-In 2026–27":
@@ -38,11 +38,23 @@ TODAY = today's date in Australia/Adelaide.
    These only raise "to check" flags; nothing is charged from them.
 4. Run `python3 lockin/score.py $D` (it uses Adelaide's date). It prints
    SCORESHEET and REPORT and writes `report.md` / `report.json`.
-5. **Save the report**: copy `$D/report.md` to `lockin/reports/latest.md`
-   and `lockin/reports/<TODAY>.md`, commit ("Lock-in scores <TODAY>") and push
+5. **Update the scores page** "Summer Lock-In Scores"
+   (https://claude.ai/artifact/JKA7jBnqjV55yQu5B7oAz5, slug
+   8c345cee-0eb4-46b1-a63e-ed83cadbaf02). The scorer wrote five files to
+   `$D/page/`: summary.json, weeks.json, days.json, goals.json, checks.json.
+   - `upload_asset` (claude-artifacts) all five to that slug in one call.
+   - `db_get` each of `datasets/summary`, `datasets/weeks`, `datasets/days`,
+     `datasets/goals`, `datasets/checks` for its version and old `source.url`.
+   - One `db_write` with five `update` ops (ifVersion from the reads):
+     `{"source": {"url": "<new /_blob/... url>"}, "updated": {"at": "<now, ISO
+     UTC with Z>", "by": "Lock-in bot (Claude)"}}`. Touch nothing else on the page.
+   - Then `delete_asset` the five old blobs, if that tool exists.
+   If the artifact tools aren't available, skip this and say so in the
+   final message: Claude updates the page next time Jason chats.
+   Never edit the lock-in doc: it holds only the rules now.
+   Also save `$D/report.md` to `lockin/reports/latest.md` and
+   `lockin/reports/<TODAY>.md`, commit ("Lock-in scores <TODAY>") and push
    to `claude/zen-bell-l9m8ci` (fetch + merge first if the push is refused).
-   The scheduled run has no Claude Docs access: don't try to edit the doc.
-   Claude updates the doc from `latest.md` when Jason next chats.
 6. **Late entries**: Jason often logs WHOOP activities 2–4 days late. The
    rescore from 7 Dec picks them up; compare each day's points with the previous
    `lockin/reports/latest.md` (read it BEFORE overwriting it in step 5) and list

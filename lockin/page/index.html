@@ -1,0 +1,260 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .li { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  .li h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .li h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .li .lead { margin: var(--cds-gap-sm) 0 0; color: var(--color-fg); }
+  .li .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .li .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-lg); }
+  .li .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .li .card h2 { margin-bottom: var(--cds-gap-xs); }
+  .li .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 44px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .li .row { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-sm); font-variant-numeric: tabular-nums; }
+  .li .bar { height: 8px; border-radius: 4px; background: var(--cds-chart-grid); margin-top: var(--cds-gap-sm); overflow: hidden; min-height: 8px; }
+  .li .bar > div { height: 100%; border-radius: 4px; }
+  .li .chart { position: relative; min-height: 240px; }
+  .li .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .li .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .li .scroll { overflow-x: auto; }
+  .li table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .li th, .li td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .li th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
+  .li td.num, .li th.num { text-align: right; }
+  .li .ok { color: var(--color-ok); }
+  .li .bad { color: var(--color-bad); }
+  .li .warn { color: var(--color-warn); }
+  .li .checks { margin: 0; padding-left: 1.2em; }
+  .li .checks li { margin-bottom: var(--cds-gap-xs); }
+</style>
+
+<div class="li">
+  <header id="top">
+    <h1>Summer Lock-In Scores</h1>
+    <p class="lead">Week <b data-draw="wk" class="dash-skeleton" data-source="summary" data-field="week" data-where="who=Jason">—</b> of 8. This week Jason has earned <b data-draw="j-earned" class="dash-skeleton" data-source="summary" data-field="week_earned" data-where="who=Jason">—</b> of his <b data-draw="j-min" class="dash-skeleton" data-source="summary" data-field="week_minimum" data-where="who=Jason">—</b> minimum and Holly <b data-draw="h-earned" class="dash-skeleton" data-source="summary" data-field="week_earned" data-where="who=Holly">—</b> of <b data-draw="h-min" class="dash-skeleton" data-source="summary" data-field="week_minimum" data-where="who=Holly">—</b>.</p>
+    <p class="muted">Scored up to <span data-draw="scored-to" class="dash-skeleton" data-source="summary" data-field="scored_to" data-where="who=Jason">—</span>. Updated Thursday and Sunday evenings from Jason's WHOOP and what you send Claude; late entries are picked up on the next update.</p>
+  </header>
+
+  <section class="cards" id="balances">
+    <div class="card" id="card-jason">
+      <h2>Jason</h2>
+      <div class="muted">Points balance</div>
+      <div class="big" data-draw="j-bal" data-source="summary" data-field="balance" data-where="who=Jason">—</div>
+      <div class="bar" data-draw="j-bar"></div>
+      <div class="row"><span>Earned this week</span><span data-draw="j-earned2" data-source="summary" data-field="week_earned" data-where="who=Jason">—</span></div>
+      <div class="row"><span>Spent this week</span><span data-draw="j-spent" data-source="summary" data-field="week_spent" data-where="who=Jason">—</span></div>
+      <div class="row"><span>Still needed for the minimum</span><span data-draw="j-togo" data-source="summary" data-field="week_to_go" data-where="who=Jason">—</span></div>
+    </div>
+    <div class="card" id="card-holly">
+      <h2>Holly</h2>
+      <div class="muted">Points balance</div>
+      <div class="big" data-draw="h-bal" data-source="summary" data-field="balance" data-where="who=Holly">—</div>
+      <div class="bar" data-draw="h-bar"></div>
+      <div class="row"><span>Earned this week</span><span data-draw="h-earned2" data-source="summary" data-field="week_earned" data-where="who=Holly">—</span></div>
+      <div class="row"><span>Spent this week</span><span data-draw="h-spent" data-source="summary" data-field="week_spent" data-where="who=Holly">—</span></div>
+      <div class="row"><span>Still needed for the minimum</span><span data-draw="h-togo" data-source="summary" data-field="week_to_go" data-where="who=Holly">—</span></div>
+    </div>
+  </section>
+
+  <section id="weekly-chart">
+    <h2>Points earned each week against the minimum</h2>
+    <div class="chart" data-draw="chart" data-source="weeks"></div>
+  </section>
+
+  <section id="scoresheet">
+    <h2>Weekly scoresheet</h2>
+    <div class="scroll">
+      <table data-source="weeks" data-row-key="week">
+        <thead><tr>
+          <th data-field="week">Week</th><th data-field="starts">Starts</th>
+          <th class="num" data-field="minimum">Minimum</th>
+          <th class="num" data-field="jason_earned">Jason earned</th><th class="num" data-field="jason_spent">Jason spent</th>
+          <th class="num" data-field="holly_earned">Holly earned</th><th class="num" data-field="holly_spent">Holly spent</th>
+          <th data-field="jason_hit">Jason hit minimum?</th><th data-field="holly_hit">Holly hit minimum?</th>
+        </tr></thead>
+        <tbody data-draw="weeks-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="daily">
+    <h2>Day by day</h2>
+    <div class="scroll">
+      <table data-source="days" data-row-key="key">
+        <thead><tr>
+          <th data-field="date">Date</th><th data-field="who">Who</th>
+          <th class="num" data-field="earned">Earned</th><th data-field="earned_detail">From</th>
+          <th class="num" data-field="spent">Spent</th><th data-field="spent_detail">On</th>
+          <th class="num" data-field="balance">Balance</th>
+        </tr></thead>
+        <tbody data-draw="days-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="goals">
+    <h2>Jason's goals this week</h2>
+    <div class="scroll">
+      <table data-source="goals" data-row-key="goal">
+        <thead><tr><th data-field="goal">Goal</th><th data-field="this_week">This week</th><th data-field="target">Target</th></tr></thead>
+        <tbody data-draw="goals-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="to-check">
+    <h2>To check</h2>
+    <p class="muted">Things the bot couldn't decide. Tell Claude what happened and the next update takes it into account.</p>
+    <ul class="checks" data-draw="checks" data-source="checks"></ul>
+  </section>
+
+  <details id="rules">
+    <summary>How points work</summary>
+    <p class="muted">Earn: gym, sprints, pole or basketball 3; racquet sport or boxing 2; other active 2; pilates, yoga or mobility 1; WHOOP recovery in the green 1; sleep performance 85% or higher 1. Every session counts. Spend: meal out 10; a drinking day 15, with the first 2 drinks free. Free days cost nothing: 18–19 Dec, 24–25 Dec, 30 Dec – 2 Jan. Weekly minimum earned: weeks 1–2: 20, weeks 3–5: 24, weeks 6–8: 28. Miss it and you pay for the next date night.</p>
+  </details>
+</div>
+
+<script>
+  window.LI = {
+    rows(id) { const r = dash.data(id); return r.status === 'ok' && Array.isArray(r.data) ? r.data : null; },
+    num(v) { return v === null || v === undefined || v === '' ? '' : d3.format('~g')(+v); },
+    day(s) { return d3.utcFormat('%a %-d %b')(new Date(s + 'T00:00:00Z')); },
+    person(who) { const s = LI.rows('summary'); return s ? s.find((r) => r.who === who) : null; },
+    skeleton(el, done) { el.classList.toggle('dash-skeleton', !done); },
+    failed(id) { return dash.data(id).status === 'error'; },
+  };
+
+  function textDraw(name, who, field, fmt) {
+    dash.draw(name, (el) => {
+      const p = LI.person(who);
+      el.textContent = p ? (fmt ? fmt(p[field]) : LI.num(p[field])) : (LI.failed('summary') ? 'n/a' : '—');
+      LI.skeleton(el, !!p || dash.data('summary').status !== 'loading');
+    });
+  }
+  textDraw('wk', 'Jason', 'week');
+  textDraw('j-earned', 'Jason', 'week_earned');
+  textDraw('j-min', 'Jason', 'week_minimum');
+  textDraw('h-earned', 'Holly', 'week_earned');
+  textDraw('h-min', 'Holly', 'week_minimum');
+  textDraw('scored-to', 'Jason', 'scored_to', (v) => LI.day(v));
+  for (const [k, who] of [['j', 'Jason'], ['h', 'Holly']]) {
+    textDraw(k + '-bal', who, 'balance');
+    textDraw(k + '-earned2', who, 'week_earned');
+    textDraw(k + '-spent', who, 'week_spent');
+    dash.draw(k + '-togo', (el) => {
+      const p = LI.person(who);
+      el.textContent = p ? (p.week_to_go > 0 ? LI.num(p.week_to_go) : 'Done') : '—';
+      el.className = p && p.week_to_go <= 0 ? 'ok' : '';
+    });
+    dash.draw(k + '-bar', (el) => {
+      const p = LI.person(who);
+      el.replaceChildren();
+      if (!p) return;
+      const fill = document.createElement('div');
+      fill.style.width = Math.min(100, (100 * p.week_earned) / p.week_minimum) + '%';
+      fill.style.background = p.week_earned >= p.week_minimum ? 'var(--color-ok)' : dash.colors[k === 'j' ? 0 : 1];
+      el.appendChild(fill);
+      el.setAttribute('role', 'img');
+      el.setAttribute('aria-label', `${who}: ${LI.num(p.week_earned)} of ${LI.num(p.week_minimum)} minimum points this week`);
+    });
+  }
+</script>
+
+<script>
+  dash.draw('chart', (el) => {
+    el.replaceChildren();
+    const rows = LI.rows('weeks');
+    if (!rows) { el.textContent = LI.failed('weeks') ? 'The weekly scores did not load.' : '—'; return; }
+    const W = el.clientWidth || 600, H = 240, m = { t: 28, r: 8, b: 28, l: 32 };
+    const people = [['Jason', 'jason_earned', dash.colors[0]], ['Holly', 'holly_earned', dash.colors[1]]];
+    const maxV = d3.max(rows, (r) => Math.max(r.minimum, r.jason_earned || 0, r.holly_earned || 0)) || 28;
+    const x = d3.scaleBand().domain(rows.map((r) => r.week)).range([m.l, W - m.r]).padding(0.25);
+    const xi = d3.scaleBand().domain(people.map((p) => p[0])).range([0, x.bandwidth()]).padding(0.1);
+    const y = d3.scaleLinear().domain([0, maxV * 1.15]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Points earned each week by Jason and Holly, with the weekly minimum as a dashed line');
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).tickFormat((w) => 'Wk ' + w).tickSize(0))
+      .call((g) => { g.select('.domain').style('stroke', 'var(--cds-chart-axis)'); g.selectAll('text').attr('dy', '1em'); });
+    const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+    for (const [name, field, color] of people) {
+      const g = svg.append('g');
+      const data = rows.filter((r) => r[field] !== null && r[field] !== undefined);
+      g.selectAll('rect').data(data).join('rect')
+        .attr('x', (r) => x(r.week) + xi(name)).attr('width', xi.bandwidth())
+        .attr('y', (r) => y(r[field])).attr('height', (r) => y(0) - y(r[field]))
+        .attr('rx', 2).style('fill', color)
+        .on('pointermove', (ev, r) => {
+          const [px, py] = d3.pointer(ev, el);
+          tip.style('display', null).style('left', Math.min(px + 10, W - 160) + 'px').style('top', (py - 36) + 'px')
+            .text(`${name}, week ${r.week}: ${LI.num(r[field])} earned (minimum ${r.minimum})`);
+        })
+        .on('pointerleave', () => tip.style('display', 'none'));
+      g.selectAll('text').data(data).join('text')
+        .attr('x', (r) => x(r.week) + xi(name) + xi.bandwidth() / 2).attr('y', (r) => y(r[field]) - 4)
+        .attr('text-anchor', 'middle').text((r) => LI.num(r[field]));
+    }
+    svg.append('g').selectAll('line').data(rows).join('line')
+      .attr('x1', (r) => x(r.week) - x.step() * x.paddingInner() / 2).attr('x2', (r) => x(r.week) + x.bandwidth() + x.step() * x.paddingInner() / 2)
+      .attr('y1', (r) => y(r.minimum)).attr('y2', (r) => y(r.minimum))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3').style('stroke-width', 1.5);
+    const lg = svg.append('g').attr('transform', `translate(${m.l},12)`);
+    let lx = 0;
+    for (const [name, , color] of [...people, ['Minimum', null, null]]) {
+      if (color) lg.append('rect').attr('x', lx).attr('y', -8).attr('width', 10).attr('height', 10).attr('rx', 2).style('fill', color);
+      else lg.append('line').attr('x1', lx).attr('x2', lx + 12).attr('y1', -3).attr('y2', -3).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3').style('stroke-width', 1.5);
+      const t = lg.append('text').attr('x', lx + 16).attr('y', 1).text(name);
+      lx += 16 + (t.node().getComputedTextLength() || 40) + 14;
+    }
+  });
+</script>
+
+<script>
+  function fillTable(el, id, cols, empty) {
+    el.replaceChildren();
+    const rows = LI.rows(id);
+    if (!rows) {
+      if (LI.failed(id)) { const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length; td.textContent = 'This table did not load.'; }
+      return;
+    }
+    if (!rows.length) { const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length; td.className = 'muted'; td.textContent = empty; return; }
+    for (const r of rows) {
+      const tr = el.insertRow();
+      for (const [field, fmt, cls] of cols) {
+        const td = tr.insertCell();
+        td.textContent = fmt ? fmt(r[field], r) : (r[field] ?? '');
+        const c = typeof cls === 'function' ? cls(r[field], r) : cls;
+        if (c) td.className = c;
+      }
+    }
+  }
+  const hitCls = (v) => (v === 'Yes' ? 'ok' : v === 'No' ? 'bad' : '');
+  dash.draw('weeks-body', (el) => fillTable(el, 'weeks', [
+    ['week'], ['starts', (v) => d3.utcFormat('%-d %b')(new Date(v + 'T00:00:00Z'))], ['minimum', LI.num, 'num'],
+    ['jason_earned', LI.num, 'num'], ['jason_spent', LI.num, 'num'],
+    ['holly_earned', LI.num, 'num'], ['holly_spent', LI.num, 'num'],
+    ['jason_hit', null, hitCls], ['holly_hit', null, hitCls],
+  ], ''));
+  dash.draw('days-body', (el) => fillTable(el, 'days', [
+    ['date', (v, r) => LI.day(v) + (r.free_day ? ' (free day)' : '')], ['who'],
+    ['earned', LI.num, 'num'], ['earned_detail'],
+    ['spent', LI.num, 'num'], ['spent_detail'],
+    ['balance', LI.num, (v) => (v < 0 ? 'num bad' : 'num')],
+  ], 'No days scored yet.'));
+  dash.draw('goals-body', (el) => fillTable(el, 'goals', [['goal'], ['this_week'], ['target', null, 'muted']], ''));
+  dash.draw('checks', (el) => {
+    el.replaceChildren();
+    const rows = LI.rows('checks');
+    if (!rows) { if (LI.failed('checks')) el.textContent = 'This list did not load.'; return; }
+    if (!rows.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = 'Nothing to check.'; el.appendChild(li); return; }
+    rows.forEach((r, i) => {
+      const li = document.createElement('li');
+      li.dataset.source = 'checks'; li.dataset.field = 'item'; li.dataset.row = String(i);
+      li.textContent = `${LI.day(r.date)}, ${r.who}: ${r.item}`;
+      el.appendChild(li);
+    });
+  });
+</script>

@@ -111,16 +111,16 @@ def classify_workout(w):
                 if (sc.get("strain") or 0) < t["strain"] and (sc.get("average_heart_rate") or 0) < t["avg_hr"]:
                     return None, (f"Basketball {mins:.0f} min, avg HR {sc.get('average_heart_rate')} bpm, "
                                   f"strain {sc.get('strain', 0):.1f}: looks like coaching, not counted. "
-                                  "If you played, log Basketball for this date.")
+                                  "If you played, tell Claude.")
             if cat == "running":
                 return "other_active", (f"Run {mins:.0f} min counted as Other active (2). "
-                                        "If it was a sprint session, log Sprints for this date.")
+                                        "If it was a sprint session, tell Claude.")
             if cat == "walking":
                 if mins >= R["long_walk_min_minutes"]:
                     return "other_active", None
                 return None, None
             return cat, None
-    return None, f"WHOOP activity '{sport}' ({mins:.0f} min) isn't in the rules; log it if it should count."
+    return None, f"WHOOP activity '{sport}' ({mins:.0f} min) isn't in the rules; tell Claude if it should count."
 
 
 def minimum_for(week):
@@ -272,7 +272,7 @@ def main():
         if d not in logged_spend_days["Jason"]:
             flags.append({"date": d.isoformat(), "who": "Jason",
                           "flag": "Card spend that may be a meal out or drinks, not logged: " + "; ".join(items)
-                                  + ". If it was, add it to the Activity log."})
+                                  + ". If it was, tell Claude."})
 
     # --- Daily ledger and weeks
     days = []
@@ -354,7 +354,76 @@ def main():
     report = {"generated_for": last.isoformat(), "people": people, "flags": flags, "jason_goals": goals}
     Path(data_dir, "report.json").write_text(json.dumps(report, indent=1, default=str))
     Path(data_dir, "report.md").write_text(render(report, last))
+    export_page_data(report, last, Path(data_dir, "page"))
     print(render(report, last))
+
+
+def export_page_data(rep, last, out):
+    """Five plain-row JSON files for the Summer Lock-In Scores page."""
+    out.mkdir(parents=True, exist_ok=True)
+    P = rep["people"]
+    cw = week_of(last)
+    now = datetime.now(TZ).isoformat(timespec="minutes")
+    summary = []
+    for who in R["people"]:
+        w = P[who]["weeks"].get(cw, {"earned": 0, "spent": 0, "minimum": minimum_for(cw)})
+        summary.append({
+            "who": who, "balance": P[who]["balance"], "week": cw,
+            "week_earned": w["earned"], "week_spent": w["spent"], "week_minimum": w["minimum"],
+            "week_to_go": max(0, w["minimum"] - w["earned"]),
+            "total_earned": sum(d["earned"] for d in P[who]["daily"]),
+            "total_spent": sum(d["spent"] for d in P[who]["daily"]),
+            "scored_to": last.isoformat(), "updated": now,
+        })
+    weeks = []
+    for wk in range(1, 9):
+        start = START + timedelta(days=7 * (wk - 1))
+        J, H = P["Jason"]["weeks"].get(wk), P["Holly"]["weeks"].get(wk)
+
+        def hit(w):
+            if not w:
+                return ""
+            if w["hit_minimum"]:
+                return "Yes"
+            return "No" if w["complete"] else f"{fmt(w['to_go'])} to go"
+        weeks.append({
+            "week": wk, "starts": start.isoformat(), "minimum": minimum_for(wk),
+            "jason_earned": J["earned"] if J else None, "jason_spent": J["spent"] if J else None,
+            "holly_earned": H["earned"] if H else None, "holly_spent": H["spent"] if H else None,
+            "jason_hit": hit(J), "holly_hit": hit(H),
+            "status": "" if not J else ("Done" if J["complete"] else "In progress"),
+        })
+    days = []
+    for who in R["people"]:
+        for d in P[who]["daily"]:
+            days.append({
+                "key": f"{d['date']} {who}", "date": d["date"], "who": who, "week": d["week"],
+                "earned": d["earned"], "earned_detail": ", ".join(d["earned_items"]),
+                "spent": d["spent"], "spent_detail": ", ".join(d["spent_items"]),
+                "balance": d["balance"], "free_day": d["free_day"],
+            })
+    days.sort(key=lambda r: (r["date"], r["who"]), reverse=True)
+    g = rep["jason_goals"]
+    jg = R["jason_goals"]
+    goals = [
+        {"goal": "Gym sessions", "this_week": g["gym"].split("/")[0], "target": f"{jg['gym_per_week']} a week"},
+        {"goal": "Sprint sessions", "this_week": g["sprints"].split("/")[0], "target": f"{jg['sprints_per_week']} a week"},
+        {"goal": "Basketball sessions", "this_week": g["basketball"].split("/")[0], "target": f"about {jg['basketball_per_week']} a week"},
+        {"goal": "Racquet or boxing", "this_week": g["racquet_boxing"].split("/")[0], "target": f"{jg['racquet_boxing_per_week']} a week"},
+        {"goal": "Days with 30+ min exercise", "this_week": g["days_30min_exercise"], "target": "every day"},
+        {"goal": "Average sleep", "this_week": hm(g["sleep_avg_h"]) if g["sleep_avg_h"] else "", "target": "7h 30m or more"},
+        {"goal": "Asleep by 11pm", "this_week": g["asleep_by_11"].split(" nights")[0], "target": f"{jg['asleep_by_nights']} nights a week"},
+        {"goal": "Up by 7:30am", "this_week": g["up_by_730"].split(" mornings")[0], "target": "every day"},
+        {"goal": "HRV, 7-day average", "this_week": f"{g['hrv_7d_avg']} ms" if g["hrv_7d_avg"] else "", "target": "80 ms or more"},
+    ]
+    seen, checks = set(), []
+    for f in sorted(rep["flags"], key=lambda f: f["date"], reverse=True):
+        k = (f["date"], f["who"], f["flag"])
+        if k not in seen:
+            seen.add(k)
+            checks.append({"date": f["date"], "who": f["who"], "item": f["flag"]})
+    for name, rows in [("summary", summary), ("weeks", weeks), ("days", days), ("goals", goals), ("checks", checks)]:
+        (out / f"{name}.json").write_text(json.dumps(rows, indent=1))
 
 
 def fmt(x):
